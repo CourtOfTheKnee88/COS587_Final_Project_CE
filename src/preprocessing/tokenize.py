@@ -24,6 +24,9 @@ DEFAULT_CONFIG_PATH = REPO_ROOT / "config" / "preprocessing.yaml"
 TOKEN_PATTERN = re.compile(r"[^\W_]+")
 WORD_PATTERN = re.compile(r"\w+")
 
+MARKER = re.compile(r"<?\s*\b[A-Z]*(?:FRAGMENT|CITATION|REFERENCE|DATE)_SUPPRESSED(?:[A-Z_]*SUPPRESSED)*\b\s*>?")
+CITE_MARKER = re.compile(r"(?:FRAGMENT|CITATION|REFERENCE)_SUPPRESSED")  # DATE_SUPPRESSED is not a citation
+
 
 def load_config(config_path=DEFAULT_CONFIG_PATH):
     with open(config_path, "r", encoding="utf-8") as file:
@@ -72,6 +75,14 @@ def build_stemmer(name):
 
     return lru_cache(maxsize=50000)(stemmer.stem)
 
+def clean_text(text):
+    """Clean text before tokenization."""
+    # Remove headers and footers, if any
+    text = HEADER.sub(" ", text)
+    # Additional cleaning steps can be added here
+    return text 
+
+
 
 class Tokenizer:
     """Reusable tokenizer for documents and queries."""
@@ -80,7 +91,7 @@ class Tokenizer:
         config = load_config(config_path)
         settings = config.get("tokenizer") or {}
         self.lowercase = settings.get("lowercase", True)
-        self.min_token_length = settings.get("min_token_length", 1)
+        self.min_token_length = settings.get("min_token_length", 2)
         self.drop_numeric = settings.get("drop_numeric", False)
 
         self.token_pattern = (
@@ -93,6 +104,9 @@ class Tokenizer:
         self.stem = build_stemmer(settings.get("stemming", "none"))
 
     def tokenize(self, text):
+
+        text = clean_text(text)
+        text = detect_french(text)
 
         if self.lowercase:
             text = text.lower()
