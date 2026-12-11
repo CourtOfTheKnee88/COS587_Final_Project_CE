@@ -8,14 +8,6 @@ A corpus composed of Federal Court of Canada case laws will be provided. The pro
 
 There should be no human intervention at any stage, including modifications to your retrieval system motivated by an inspection of the test queries. You won't have access to the test labels before you submit your runs. [Task 1](https://coliee.org/COLIEE2026/tasks/task1)
 
-## Task 2
-
-Our goal is to predict the decision of a new case by entailment from previous relevant cases. As a simpler version of predicting a decision, a decision of a new case and a noticed case will be given as a query. Then, your legal textual entailment system identifies which paragraph in the noticed case entails the decision, by comparing the meanings between queries and the paragraphs.
-
-The task investigates the performance of systems that identifies a paragraph that entails the decision of an unseen case. Training data consists of triples of a query, a noticed case, and a paragraph number of the noticed case by which the decision of the query is entailed. The process of executing the queries over the noticed cases and generating the experimental runs should be entirely automatic. Test data will include only queries and noticed cases, but no paragraph numbers.
-
-There should be no human intervention at any stage, including modifications to your retrieval system motivated by an inspection of the test queries. 'Decision', in this context, does not mean the final decision of a case, but rather a conclusion expressed by the judge which is entailed by one or more particular paragraphs from the noticed case. In our dataset, this information is packaged in a file named 'entailed_fragment.txt'. [Task 2](https://coliee.org/COLIEE2026/tasks/task2)
-
 ## Running Everything
 
 # Setting up the environment
@@ -69,6 +61,7 @@ The full collection contains 350,459 paragraphs, so indexing may take a few minu
 The following outlines each team member's contributions to the project thus far.
 
 ### Courtney
+
 - Developed the collection-building script (`scripts/build_collections.py`) to prepare the COLIEE legal case dataset for processing and retrieval.
 - Organized and converted the original legal case documents into a structured collection for indexing.
 - Reviewed the tokenizer and indexer implementations, identifying issues and recommending improvements.
@@ -79,6 +72,7 @@ The following outlines each team member's contributions to the project thus far.
 - Researched related work on COLIEE legal case retrieval and contributed to the midpoint review paper.
 
 ### Esther
+
 - Implemented and refined the tokenizer (`src/preprocessing/tokenize.py`) for processing legal documents and search queries.
 - Created and updated the preprocessing configuration (`config/preprocessing.yaml`) to support configurable tokenization, stopword removal, and stemming.
 - Implemented and refined the inverted index (`src/index/index.py`), including term frequencies, paragraph identifiers, and document length statistics.
@@ -88,6 +82,7 @@ The following outlines each team member's contributions to the project thus far.
 - Contributed to the midpoint review paper, including methodology, implementation details, and preliminary testing results.
 
 ### Collaborative Work
+
 - Discussed retrieval approaches and prioritized COLIEE Task 1 based on the project requirements.
 - Collaborated through GitHub pull requests, code reviews, and implementation revisions.
 - Worked on project documentation and midpoint review materials.
