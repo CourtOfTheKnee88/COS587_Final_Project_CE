@@ -1,0 +1,9 @@
+# Git ignore file
+# Data
+data/raw
+data/processed*/
+/data
+
+# Python cache files
+__pycache__/
+*.pyc
