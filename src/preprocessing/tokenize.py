@@ -24,9 +24,9 @@ DEFAULT_CONFIG_PATH = REPO_ROOT / "config" / "preprocessing.yaml"
 TOKEN_PATTERN = re.compile(r"[^\W_]+")
 WORD_PATTERN = re.compile(r"\w+")
 
+# <FRAGMENT_SUPPRESSED>-style markers (and glued variants). Without this they
+# would become the tokens "fragment" and "suppressed" in almost every case.
 MARKER = re.compile(r"<?\s*\b[A-Z]*(?:FRAGMENT|CITATION|REFERENCE|DATE)_SUPPRESSED(?:[A-Z_]*SUPPRESSED)*\b\s*>?")
-CITE_MARKER = re.compile(r"(?:FRAGMENT|CITATION|REFERENCE)_SUPPRESSED")  # DATE_SUPPRESSED is not a citation
-
 
 def load_config(config_path=DEFAULT_CONFIG_PATH):
     with open(config_path, "r", encoding="utf-8") as file:
@@ -76,13 +76,13 @@ def build_stemmer(name):
     return lru_cache(maxsize=50000)(stemmer.stem)
 
 def clean_text(text):
-    """Clean text before tokenization."""
-    # Remove headers and footers, if any
-    text = HEADER.sub(" ", text)
-    # Additional cleaning steps can be added here
-    return text 
+    """Clean text before tokenization.
 
-
+    Case headers and French sentences are already removed in
+    scripts/build_collections.py, so only the suppression markers are
+    stripped here (in case raw text is passed in, e.g. a query).
+    """
+    return MARKER.sub(" ", text)
 
 class Tokenizer:
     """Reusable tokenizer for documents and queries."""
@@ -106,7 +106,6 @@ class Tokenizer:
     def tokenize(self, text):
 
         text = clean_text(text)
-        text = detect_french(text)
 
         if self.lowercase:
             text = text.lower()
@@ -124,9 +123,7 @@ class Tokenizer:
 
         return tokens
 
-
 _default_tokenizer = None
-
 
 def tokenize_text(text):
     """Tokenize text using the default COLIEE configuration."""
@@ -136,7 +133,6 @@ def tokenize_text(text):
         _default_tokenizer = Tokenizer()
 
     return _default_tokenizer.tokenize(text)
-
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
