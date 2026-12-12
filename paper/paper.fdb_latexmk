@@ -1,14 +1,14 @@
 # Fdb version 4
-["bibtex paper"] 1797023463.01208 "paper.aux" "paper.bbl" "paper" 1797024290.25603 0
-  "./references.bib" 1797015928.49569 2527 9e7d7bc4ed09dfb366462d44f4d1e6a3 ""
+["bibtex paper"] 1797096390.16377 "paper.aux" "paper.bbl" "paper" 1797097338.5262 0
+  "./references.bib" 1797096316.06205 1851 ab7e48cfd38562dc048f71598b5576a8 ""
   "/usr/local/texlive/2026/texmf-dist/bibtex/bst/acmart/ACM-Reference-Format.bst" 1748720794 93560 12e0ced1522ea2bfa9b2fb12855c7e9e ""
-  "paper.aux" 1797024290.02214 3040 78178477006c11026e89131d9ac81f0f "pdflatex"
+  "paper.aux" 1797097338.20961 3714 1efb383d55fad7d4a3929e5200e30d62 "pdflatex"
   (generated)
   "paper.bbl"
   "paper.blg"
   (rewritten before read)
-["pdflatex"] 1797024289.45527 "/Users/courtneyjackson/Documents/GitHub/COS587_Final_Project_CE/paper/paper.tex" "paper.pdf" "paper" 1797024290.25615 0
-  "/Users/courtneyjackson/Documents/GitHub/COS587_Final_Project_CE/paper/paper.tex" 1797024289.28139 14061 dfecae55ff3b48265770dd3d0b600ab4 ""
+["pdflatex"] 1797097337.45053 "/Users/courtneyjackson/Documents/GitHub/COS587_Final_Project_CE/paper/paper.tex" "paper.pdf" "paper" 1797097338.52632 0
+  "/Users/courtneyjackson/Documents/GitHub/COS587_Final_Project_CE/paper/paper.tex" 1797097337.24615 18935 b43edc2a6b141a99e333ac1bc9e56c92 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/inconsolata/i4-t1-4.enc" 1558214095 7693 0f2dce6d313c82989ec3a67fc24df2a0 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/libertine/lbtn_25tcsq.enc" 1490131464 2921 8ca0eb0831f9bc5da080d3697cfe67bf ""
   "/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/libertine/lbtn_76gpa5.enc" 1490131464 2933 9ad527ce78d7c5fa0a642dead095f172 ""
@@ -29,6 +29,8 @@
   "/usr/local/texlive/2026/texmf-dist/fonts/tfm/public/libertine/LinBiolinumT-tlf-t1.tfm" 1490131464 19548 768852037f39958c435d71846b8877ea ""
   "/usr/local/texlive/2026/texmf-dist/fonts/tfm/public/libertine/LinBiolinumTB-tlf-t1--base.tfm" 1490131464 1768 23aace73e6def3193d6e0453af90487b ""
   "/usr/local/texlive/2026/texmf-dist/fonts/tfm/public/libertine/LinBiolinumTB-tlf-t1.tfm" 1490131464 19416 aedd2db224ad278ddf2c411f52d86014 ""
+  "/usr/local/texlive/2026/texmf-dist/fonts/tfm/public/libertine/LinBiolinumTI-tlf-t1--base.tfm" 1490131464 1988 34f48347175f643e8b2134cd8f7a90a3 ""
+  "/usr/local/texlive/2026/texmf-dist/fonts/tfm/public/libertine/LinBiolinumTI-tlf-t1.tfm" 1490131464 20012 beadc3a52552515981c78cd731a40afe ""
   "/usr/local/texlive/2026/texmf-dist/fonts/tfm/public/libertine/LinLibertineT-tlf-ot1--base.tfm" 1490131464 1396 948c4e08512f70c39fade285ab551221 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/tfm/public/libertine/LinLibertineT-tlf-ot1.tfm" 1490131464 5612 e018d44ec5e7a3b3574b3a9598e8e279 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/tfm/public/libertine/LinLibertineT-tlf-t1--base.tfm" 1490131464 1740 2943dd2ba1dcd3849599663c1d2693ef ""
@@ -62,6 +64,7 @@
   "/usr/local/texlive/2026/texmf-dist/fonts/type1/public/inconsolata/Inconsolata-zi4r.pfb" 1558214095 55526 184de5d68af8c544d6d1653244a2b006 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinBiolinumT.pfb" 1354061736 548786 1e51d517556d29f2841d57da58668a69 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinBiolinumTB.pfb" 1354061736 687959 b99c9f5a9b28f3dba077d1c078bceb3f ""
+  "/usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinBiolinumTI.pfb" 1354061736 879384 e498f90c951041b56f91c0ffbf77a9d2 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinLibertineT.pfb" 1354061736 614791 ea39341e4db76f25cb20c361802d3cd5 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinLibertineTB.pfb" 1354061736 538965 19c5c8b7f952ac97afb8565e9c21a82d ""
   "/usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinLibertineTI.pfb" 1354061736 490980 e27f1e217a0902faea22205f197918d4 ""
@@ -72,11 +75,13 @@
   "/usr/local/texlive/2026/texmf-dist/fonts/type1/public/newtx/txsys.pfb" 1724614892 45985 fd5f8adcc4f0e93e9a95469e12126723 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/vf/public/libertine/LinBiolinumT-tlf-t1.vf" 1490131464 1728 e76e04a950024a95b620698b679c9810 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/vf/public/libertine/LinBiolinumTB-tlf-t1.vf" 1354061736 1728 4ae633ddccb76ba8d0a0906a5e2e8fdf ""
+  "/usr/local/texlive/2026/texmf-dist/fonts/vf/public/libertine/LinBiolinumTI-tlf-t1.vf" 1354061736 1728 0f47a4d345513e0ad2e29d47540d4f2a ""
   "/usr/local/texlive/2026/texmf-dist/fonts/vf/public/libertine/LinLibertineT-tlf-ot1.vf" 1490131464 968 b4daf26f130460f16d670da7f3f6963f ""
   "/usr/local/texlive/2026/texmf-dist/fonts/vf/public/libertine/LinLibertineT-tlf-t1.vf" 1354061736 1728 b078a050f24d7649619baa987d7216d8 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/vf/public/libertine/LinLibertineTB-tlf-t1.vf" 1490131464 1768 5d66dfd9709f1f38b8fb3cb38db46402 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/vf/public/libertine/LinLibertineTI-tlf-t1.vf" 1490131464 1768 b3bfd8ed1fe2dce5fd19610abe4c3dbe ""
   "/usr/local/texlive/2026/texmf-dist/fonts/vf/public/newtx/ntxexx.vf" 1699567298 1716 73c8d39d4c3ace9ec98a8f066bb3b494 ""
+  "/usr/local/texlive/2026/texmf-dist/fonts/vf/public/newtx/ntxsy.vf" 1724614892 1792 7cf99effbd74f7851ca7683a6d12b685 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/vf/public/newtx/ntxsy7.vf" 1724614892 1940 bf4bac1135a7513fb45cfd9280176019 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/vf/public/newtx/nxlmi.vf" 1569879884 2744 3e5ba39e1559219ae379b7645e2f9524 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/vf/public/newtx/nxlmi7.vf" 1575323900 2740 2574d1692bc06933fa73eb18c93daedb ""
@@ -197,10 +202,10 @@
   "/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1790705670 5573038 b99aad5e4898a9034e953632f940512b ""
   "/usr/local/texlive/2026/texmf-var/web2c/pdftex/pdflatex.fmt" 1774209607 3636776 dc5fa9b6b1453b9d196cd42edf876004 ""
   "/usr/local/texlive/2026/texmf.cnf" 1774209515 577 648cd9f92f9c0eac486f4c71c85cfbbe ""
-  "paper.aux" 1797024290.02214 3040 78178477006c11026e89131d9ac81f0f "pdflatex"
-  "paper.bbl" 1797023463.08267 3152 52b04656029711fbaea1066b1f64e2d0 "bibtex paper"
-  "paper.out" 1797024290.0227 2913 ed6cfc2a6b8e691a038865fb15e5b263 "pdflatex"
-  "paper.tex" 1797024289.28139 14061 dfecae55ff3b48265770dd3d0b600ab4 ""
+  "paper.aux" 1797097338.20961 3714 1efb383d55fad7d4a3929e5200e30d62 "pdflatex"
+  "paper.bbl" 1797096390.26091 3232 d544cbc13c0b7cd23460cd53fdcdc7b1 "bibtex paper"
+  "paper.out" 1797097338.21008 3085 df5e5a1e672f86fa4a69766da4739265 "pdflatex"
+  "paper.tex" 1797097337.24615 18935 b43edc2a6b141a99e333ac1bc9e56c92 ""
   (generated)
   "paper.aux"
   "paper.log"

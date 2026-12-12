@@ -20,6 +20,8 @@
     \end{minipage}}%
   \par\smallskip
   \fi}
+% \tbd{what} marks a number still to fill in; it prints in red.
+\newcommand{\tbd}[1]{\textcolor{red}{\textbf{[TBD: #1]}}}
 
 \begin{document}
 
@@ -44,37 +46,64 @@
 \begin{abstract}
 \plannote{Shared, write last}{150--200 words, 5 sentences:
 (1) COLIEE 2026 Task 1: given a Federal Court of Canada query case with its
-citations
-redacted, retrieve the cases it notices.
+citations redacted, retrieve the cases it notices.
 (2) Baseline: a two-stage system modeled on THUIR (COLIEE 2023), BM25 first
 stage plus reranking.
 (3) H1 (Courtney): queries built from the text around the suppressed citations,
-with
-paragraph max scoring, beat a whole-document BM25 query.
+with paragraph max scoring, beat a whole-document BM25 query.
 (4) H2 (Person B): a neural/LLM reranker helps when fused with BM25 features in
 LightGBM, not on its own.
 (5) Headline numbers: best micro-F1 on the 400 test queries vs.\ the BM25
 baseline, and Recall@100 gain from H1.}
 \end{abstract}
 
-\keywords{information retrieval, legal document
-retrieval, COLIEE}
+\keywords{information retrieval, legal document retrieval, COLIEE}
 
 \maketitle
 
 \section{Introduction}
-\cite{hearst2009search}
+
 \subsection{Problem}
-We are tasked with building an information retrieval model built to satisify the
-task
-given by COLIEE Task 1. The task given by COLIEE is to create a reliable and
-effective
-legal document retrieval system. Task 1 ask you to search a set of Federal
-Candian case laws
-that would be in support of an unseen case. We are tasked with returning noticed
-cases
-in a give case. COLIEE defines a noticed case as if a case is referenced by the
-query case.
+We are tasked with building an information retrieval model that satisfies the
+task given by COLIEE Task 1. The goal of the COLIEE task is to create a reliable
+and effective legal document retrieval system. Task 1 asks participants to
+search a set of Federal Court of Canada cases for those that would support an
+unseen case. We are tasked with returning the noticed cases for a given query
+case. COLIEE defines a case as noticed if it is referenced by the query case.
+
+In more formal terms, given a query case $q$ and a candidate pool $D$, the
+system must return the set of noticed cases for each query. A run is scored by
+micro-averaged precision ($P$), recall ($R$), and their harmonic mean ($F_1$),
+computed over all queries \cite{Goebel2025COLIEE}:
+\begin{align}
+  P &= \frac{\text{\# correctly retrieved cases for all queries}}
+            {\text{\# retrieved cases for all queries}} \\
+  R &= \frac{\text{\# correctly retrieved cases for all queries}}
+            {\text{\# relevant cases for all queries}} \\
+  F_1 &= \frac{2 \times P \times R}{P + R}
+\end{align}
+
+\subsection{About the Dataset}
+\subsubsection{How the Data Is Formatted}
+The COLIEE dataset corpus is a in plain-text case files. A JSON file holds the 
+labels, whoses keys are the query cases, each mapped to a list of its noticed cases. 
+The training file has every list filled in, whereas the test file has the lists removed. 
+The training set has an average of \tbd{mean} noticed cases per query.
+
+COLIEE provides 2,001 labelled training queries and 400 test queries. This
+gives us a corpus of 7708 cases and a total of 322,575 paragraphs in
+our index.
+
+The cases themselves are stored as plain-text files, and many contain both an
+English and a French version. Cases are long, containing on average \tbd{mean}
+paragraphs.
+
+\subsubsection{Redacted Information}
+Within each case, citations and references to other cases are replaced with
+\texttt{FRAGMENT\_SUPPRESSED} (and \texttt{CITATION}, \texttt{REFERENCE}, and
+\texttt{DATE} variants). Citations are removed from the dataset so that the task
+measures how accurately a system can find decision-supporting cases for a given
+case.
 
 \plannote{Courtney}{Finish the Problem subsection:
 \begin{itemize}
@@ -95,11 +124,19 @@ query case.
 \end{itemize}}
 
 \subsection{Our Approach}
-Based upon previously submitted systems form previous entries to the COLIEE
-Legal Case
-tasks. We decided to find what worked best for other teams, and see how we could
-improve
-upon them.
+We based our approach on systems submitted to previous COLIEE legal case tasks:
+we looked for what worked best for other teams and how we could improve on it.
+We re-implement the THUIR system from COLIEE 2023 in a simplified form. It uses
+a lexical BM25 first stage fused with a learned reranker, and we add year
+filtering. From this we form two hypotheses to assess our results.
+
+\textbf{Hypothesis 1.} Based on results from THUIR, the largest
+contributor to how well models performed was preprocessing \cite{li2023thuircoliee2023incorporatingstructural}. 
+We build queries from the passages around where citations and references were suppressed. 
+This context surrounding the redactions likely contains information about the cited
+case. We then match candidates paragraph by paragraph. We expect these
+citation-context queries, together with paragraph max scoring, to improve our
+first stage over using the whole case as the query.
 
 \plannote{Shared}{Rewrite into one tight paragraph plus a contributions list:
 \begin{itemize}
@@ -155,14 +192,27 @@ there is uniformity among the data and to help with indexing. The steps were
 applied in the following order:
 
 \begin{enumerate}
-  \item \textbf{Text cleaning.} Each document was removed of extra whitespace in
-    order to help separate it into paragraphs.
-  \item \textbf{Paragraph Separtion.} Each case is separated by paragraphs
-    ensuring to skip empty paragraphs. It returns a number to identify each
+  \item \textbf{Text cleaning.} Extra whitespace was removed from each document
+    to help separate it into paragraphs.
+  \item \textbf{Paragraph separation.} Each case is split into paragraphs,
+    skipping empty ones. It returns a number to identify each
     paragraph as well as the paragraph itself.
-  \item \textbf{Date Extraction.} Each case gets a year extracted from it to
-    help with future model implementation.
- \item \textbf{Tokenization and Filtering.}
+  \item \textbf{Date extraction.} We extracted each case's date from its header
+    section, which we found in about 2,952 files. Where no header date was
+    found, we took the latest year mentioned anywhere in the case. We found 
+    that before checking for that we had 1,665 labelled pairs that cited case 
+    dated after the query. After this rule only 322 of the 8,251 labelled pairs
+    had dates after the query.
+  \item \textbf{French removal.} We found that 897 of the training cases were
+    bilingual. In cases containing both English and French, paragraph numbers
+    restart at 1, which gave those cases duplicate paragraph ids. Using the
+    \texttt{langdetect} package \tbd{citation} we detected whether each
+    paragraph was in French, and dropped the French paragraphs. This removed
+    \tbd{number of} paragraphs from the dataset. Cases that were only in French
+    were kept.
+  \item \textbf{Tokenization and filtering.} We tokenized each paragraph by
+    lowercasing, splitting on underscores, and removing NLTK English stopwords.
+    We chose not to perform any stemming.
 \end{enumerate}
 
 \plannote{Courtney}{Expand the list above (Person B checks the tokenizer item,
@@ -195,6 +245,16 @@ applied in the following order:
 \end{itemize}}
 
 \subsection{Baseline}
+% REVIEW: the baseline is the "full" query (whole query case) over paragraphs
+% with max scoring; the first sentence reads as if BM25 gets only relevant
+% paragraphs. Also say how k1 and b were tuned on train.
+Our baseline verison of the BM25 model took the whole query case and applied it 
+over paragraphs with max scoring. 
+
+In our version of THUIR 2023, our BM25 is only given presumed relevant
+paragraphs over cases, with the whole query case as the query. For our BM25
+model we used $k_1 = \tbd{value}$ and $b = \tbd{value}$.
+
 \plannote{Courtney}{Our version of THUIR 2023: BM25 over cases with the whole
   query case as the query. Give BM25 parameters ($k_1$, $b$) and how they were
   tuned on train (grid values). Say what we kept and dropped from THUIR and why.
@@ -238,6 +298,9 @@ applied in the following order:
 \section{Evaluation and Results}
 
 \subsection{Experimental Setup}
+For our experiment we decided to split the 2,001 orginally given train queries
+into a 80/20 split. This gave us 1,600 train queries and 401 validation queries.
+These ids were fixed. 
 \plannote{Shared}{
 \begin{itemize}
   \item Split: the 2,001 labelled queries are divided into 1,600 train / 401 val
@@ -253,6 +316,26 @@ applied in the following order:
 \end{itemize}}
 
 \subsection{H1 Results}
+\begin{table*}[t]
+  \centering
+  \caption{Results of hypothesis 1: val, 401 queries, k1=1.5, b=0.75. K = 5}
+  \small
+  \begin{tabular}{lrrrr}
+    \toprule
+    & P@K & R@K & F1@K & Recall@100 \\
+    \midrule
+    \multicolumn{5}{l}{\emph{Without Year Filter}} \\
+    Full & 0.0988 & 0.1181 & 0.1076 & 0.5265 \\
+    Context\_sum & 0.1312 & 0.1568 & 0.1429 & 0.5265 \\
+    Context\_max & 0.1187 & 0.1419 & 0.1293 & 0.4335 \\
+    \midrule
+    \multicolumn{5}{l}{\emph{With Year Filter}} \\
+    Full & 0.1157 & 0.1383 & 0.1260 & 0.5498 \\
+    Context\_sum & 0.1446 & 0.1729 & 0.1575 & 0.4651 \\
+    Context\_max & 0.1282 & 0.1532 & 0.1396 & 0.4651 \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
 \plannote{Courtney}{
 \begin{itemize}
   \item \textbf{Table 2 (val):} rows = full, contexts\_sum, contexts\_max, each
