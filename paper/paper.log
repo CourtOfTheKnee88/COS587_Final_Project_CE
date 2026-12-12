@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.22)  12 DEC 2026 12:42
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.22)  12 DEC 2026 14:59
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -901,212 +901,219 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             See the microtype manual for details.
 
 
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 124.
+Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 137.
+
+
+Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 137.
+
+
+Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 159.
+
+
+Package natbib Warning: Citation `hearst2009search' on page 1 undefined on input line 159.
+
+LaTeX Font Info:    Font shape `T1/zi4/m/n' will be
+(Font)              scaled to size 7.0pt on input line 159.
+
+Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 159.
+
+
+Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 169.
+
+
+Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 169.
+
+[1.1{/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/libertine/lbtn_25tcsq.enc}{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/libertine/lbtn_76gpa5.enc}
+
+{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/libertine/lbtn_nh77jq.enc}{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/libertine/lbtn_oexx6f.enc}{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/inconsolata/i4-t1-4.enc}]
+Underfull \hbox (badness 1997) in paragraph at lines 202--214
+\T1/zi4/m/n/9 REFERENCE_SUPPRESSED\T1/LinuxLibertineT-TLF/m/n/9 (+20) , and \T1/zi4/m/n/9 DATE_SUPPRESSED\T1/LinuxLibertineT-TLF/m/n/9 (+20) , some-
+ []
 
 LaTeX Font Info:    Font shape `T1/LinuxLibertineT-TLF/m/it' will be
-(Font)              scaled to size 7.0pt on input line 124.
+(Font)              scaled to size 9.0pt on input line 217.
+
+Underfull \vbox (badness 3536) has occurred while \output is active []
+
+LaTeX Font Info:    Font shape `T1/LinuxLibertineT-TLF/b/it' will be
+(Font)              scaled to size 9.0pt on input line 237.
+LaTeX Font Info:    Font shape `T1/zi4/b/n' will be
+(Font)              scaled to size 9.0pt on input line 237.
+LaTeX Font Info:    Font shape `T1/LinuxLibertineT-TLF/m/n' will be
+(Font)              scaled to size 8.0pt on input line 239.
+LaTeX Font Info:    Font shape `OT1/LinuxLibertineT-TLF/m/n' will be
+(Font)              scaled to size 8.0pt on input line 240.
+LaTeX Font Info:    Font shape `OT1/LinuxLibertineT-TLF/m/n' will be
+(Font)              scaled to size 6.0pt on input line 240.
+LaTeX Font Info:    Font shape `OML/nxlmi/m/it' will be
+(Font)              scaled to size 8.0pt on input line 240.
+LaTeX Font Info:    Font shape `OML/nxlmi/m/it' will be
+(Font)              scaled to size 6.0pt on input line 240.
+LaTeX Font Info:    Font shape `LMS/ntxsy/m/n' will be
+(Font)              scaled to size 8.0pt on input line 240.
+LaTeX Font Info:    Font shape `LMS/ntxsy/m/n' will be
+(Font)              scaled to size 6.0pt on input line 240.
+LaTeX Font Info:    Font shape `LMX/ntxexx/m/n' will be
+(Font)              scaled to size 8.0pt on input line 240.
+LaTeX Font Info:    Font shape `LMX/ntxexx/m/n' will be
+(Font)              scaled to size 6.0pt on input line 240.
+LaTeX Font Info:    Font shape `U/ntxmia/m/it' will be
+(Font)              scaled to size 8.0pt on input line 240.
+LaTeX Font Info:    Font shape `U/ntxmia/m/it' will be
+(Font)              scaled to size 6.0pt on input line 240.
+LaTeX Font Info:    Font shape `U/ntxsym/m/n' will be
+(Font)              scaled to size 8.0pt on input line 240.
+LaTeX Font Info:    Font shape `U/ntxsym/m/n' will be
+(Font)              scaled to size 6.0pt on input line 240.
+LaTeX Font Info:    Font shape `U/ntxsyc/m/n' will be
+(Font)              scaled to size 8.0pt on input line 240.
+LaTeX Font Info:    Font shape `U/ntxsyc/m/n' will be
+(Font)              scaled to size 6.0pt on input line 240.
+LaTeX Font Info:    Font shape `U/ntxexa/m/n' will be
+(Font)              scaled to size 8.0pt on input line 240.
+LaTeX Font Info:    Font shape `U/ntxexa/m/n' will be
+(Font)              scaled to size 6.0pt on input line 240.
+LaTeX Font Info:    Font shape `T1/LinuxLibertineT-TLF/b/n' will be
+(Font)              scaled to size 8.0pt on input line 269.
 LaTeX Font Info:    Font shape `T1/zi4/m/n' will be
-(Font)              scaled to size 7.0pt on input line 124.
-
-Package natbib Warning: Citation `10.1145/3769126.3785016' on page 1 undefined on input line 124.
+(Font)              scaled to size 8.0pt on input line 269.
 
 
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 124.
+Class acmart Warning: A possible image without description on input line 273.
 
 
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 155.
+Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 289.
 
 
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 155.
+Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 289.
 
 
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 177.
+Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 305.
 
 
-Package natbib Warning: Citation `10.1145/3769126.3785016' on page 1 undefined on input line 177.
+Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 305.
 
 
-Package natbib Warning: Citation `unknown' on page 1 undefined on input line 177.
-
-
-Package natbib Warning: Citation `hearst2009search' on page 1 undefined on input line 177.
-
-
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 177.
-
-
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [1.1{/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/libertine/lbtn_25tcsq.enc}{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/libertine/lbtn_76gpa5.enc}
-
-{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/libertine/lbtn_nh77jq.enc}{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/libertine/lbtn_oexx6f.enc}{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/inconsolata/i4-t1-4.enc}{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/libertine/lbtn_7grukw.enc}]
-
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 187.
-
-
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 187.
-
-
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 245.
-
-
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 245.
-
-
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
-
-
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 261.
-
-
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 261.
-
-
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 277.
-
-
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 277.
-
-
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 291.
-
-
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 291.
-
-LaTeX Font Info:    Font shape `OT1/LinuxLibertineT-TLF/m/n' will be
-(Font)              scaled to size 10.95pt on input line 293.
-LaTeX Font Info:    Font shape `OT1/LinuxLibertineT-TLF/m/n' will be
-(Font)              scaled to size 8.0pt on input line 293.
-LaTeX Font Info:    Font shape `OT1/LinuxLibertineT-TLF/m/n' will be
-(Font)              scaled to size 6.1pt on input line 293.
-LaTeX Font Info:    Font shape `OML/nxlmi/m/it' will be
-(Font)              scaled to size 10.95pt on input line 293.
-LaTeX Font Info:    Font shape `OML/nxlmi/m/it' will be
-(Font)              scaled to size 8.0pt on input line 293.
-LaTeX Font Info:    Font shape `OML/nxlmi/m/it' will be
-(Font)              scaled to size 6.1pt on input line 293.
-LaTeX Font Info:    Font shape `LMS/ntxsy/m/n' will be
-(Font)              scaled to size 10.95pt on input line 293.
-LaTeX Font Info:    Font shape `LMS/ntxsy/m/n' will be
-(Font)              scaled to size 8.0pt on input line 293.
-LaTeX Font Info:    Font shape `LMS/ntxsy/m/n' will be
-(Font)              scaled to size 6.1pt on input line 293.
-LaTeX Font Info:    Font shape `LMX/ntxexx/m/n' will be
-(Font)              scaled to size 10.95pt on input line 293.
-LaTeX Font Info:    Font shape `LMX/ntxexx/m/n' will be
-(Font)              scaled to size 8.0pt on input line 293.
-LaTeX Font Info:    Font shape `LMX/ntxexx/m/n' will be
-(Font)              scaled to size 6.1pt on input line 293.
-LaTeX Font Info:    Font shape `U/ntxmia/m/it' will be
-(Font)              scaled to size 10.95pt on input line 293.
-LaTeX Font Info:    Font shape `U/ntxmia/m/it' will be
-(Font)              scaled to size 8.0pt on input line 293.
-LaTeX Font Info:    Font shape `U/ntxmia/m/it' will be
-(Font)              scaled to size 6.1pt on input line 293.
-LaTeX Font Info:    Font shape `U/ntxsym/m/n' will be
-(Font)              scaled to size 10.95pt on input line 293.
-LaTeX Font Info:    Font shape `U/ntxsym/m/n' will be
-(Font)              scaled to size 8.0pt on input line 293.
-LaTeX Font Info:    Font shape `U/ntxsym/m/n' will be
-(Font)              scaled to size 6.1pt on input line 293.
-LaTeX Font Info:    Font shape `U/ntxsyc/m/n' will be
-(Font)              scaled to size 10.95pt on input line 293.
-LaTeX Font Info:    Font shape `U/ntxsyc/m/n' will be
-(Font)              scaled to size 8.0pt on input line 293.
-LaTeX Font Info:    Font shape `U/ntxsyc/m/n' will be
-(Font)              scaled to size 6.1pt on input line 293.
-LaTeX Font Info:    Font shape `U/ntxexa/m/n' will be
-(Font)              scaled to size 10.95pt on input line 293.
-LaTeX Font Info:    Font shape `U/ntxexa/m/n' will be
-(Font)              scaled to size 8.0pt on input line 293.
-LaTeX Font Info:    Font shape `U/ntxexa/m/n' will be
-(Font)              scaled to size 6.1pt on input line 293.
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 293.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 293.
-
-
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 296.
-
-
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 296.
+Underfull \vbox (badness 3977) has occurred while \output is active []
 
 LaTeX Font Info:    Font shape `T1/LinuxBiolinumT-TLF/m/n' will be
-(Font)              scaled to size 7.0pt on input line 297.
-[2.2]
+(Font)              scaled to size 7.0pt on input line 306.
+ [2.2{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/libertine/lbtn_7grukw.enc}{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/libertine/lbtn_ki75ao.enc}]
 
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 316.
+Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 319.
 
 
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 316.
+Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 319.
 
-LaTeX Font Info:    Font shape `T1/LinuxLibertineT-TLF/m/n' will be
-(Font)              scaled to size 8.0pt on input line 322.
 LaTeX Font Info:    Font shape `OT1/LinuxLibertineT-TLF/m/n' will be
-(Font)              scaled to size 6.0pt on input line 323.
+(Font)              scaled to size 10.95pt on input line 321.
+LaTeX Font Info:    Font shape `OT1/LinuxLibertineT-TLF/m/n' will be
+(Font)              scaled to size 6.1pt on input line 321.
 LaTeX Font Info:    Font shape `OML/nxlmi/m/it' will be
-(Font)              scaled to size 6.0pt on input line 323.
+(Font)              scaled to size 10.95pt on input line 321.
+LaTeX Font Info:    Font shape `OML/nxlmi/m/it' will be
+(Font)              scaled to size 6.1pt on input line 321.
 LaTeX Font Info:    Font shape `LMS/ntxsy/m/n' will be
-(Font)              scaled to size 6.0pt on input line 323.
+(Font)              scaled to size 10.95pt on input line 321.
+LaTeX Font Info:    Font shape `LMS/ntxsy/m/n' will be
+(Font)              scaled to size 6.1pt on input line 321.
 LaTeX Font Info:    Font shape `LMX/ntxexx/m/n' will be
-(Font)              scaled to size 6.0pt on input line 323.
+(Font)              scaled to size 10.95pt on input line 321.
+LaTeX Font Info:    Font shape `LMX/ntxexx/m/n' will be
+(Font)              scaled to size 6.1pt on input line 321.
 LaTeX Font Info:    Font shape `U/ntxmia/m/it' will be
-(Font)              scaled to size 6.0pt on input line 323.
+(Font)              scaled to size 10.95pt on input line 321.
+LaTeX Font Info:    Font shape `U/ntxmia/m/it' will be
+(Font)              scaled to size 6.1pt on input line 321.
 LaTeX Font Info:    Font shape `U/ntxsym/m/n' will be
-(Font)              scaled to size 6.0pt on input line 323.
+(Font)              scaled to size 10.95pt on input line 321.
+LaTeX Font Info:    Font shape `U/ntxsym/m/n' will be
+(Font)              scaled to size 6.1pt on input line 321.
 LaTeX Font Info:    Font shape `U/ntxsyc/m/n' will be
-(Font)              scaled to size 6.0pt on input line 323.
+(Font)              scaled to size 10.95pt on input line 321.
+LaTeX Font Info:    Font shape `U/ntxsyc/m/n' will be
+(Font)              scaled to size 6.1pt on input line 321.
 LaTeX Font Info:    Font shape `U/ntxexa/m/n' will be
-(Font)              scaled to size 6.0pt on input line 323.
+(Font)              scaled to size 10.95pt on input line 321.
+LaTeX Font Info:    Font shape `U/ntxexa/m/n' will be
+(Font)              scaled to size 6.1pt on input line 321.
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 321.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 321.
+
+
+Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 324.
+
+
+Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 324.
+
+
+Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 344.
+
+
+Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 344.
+
 LaTeX Font Info:    Font shape `T1/LinuxLibertineT-TLF/m/it' will be
-(Font)              scaled to size 8.0pt on input line 327.
+(Font)              scaled to size 8.0pt on input line 357.
+<figures/f1_vs_k.pdf, id=139, 239.14156pt x 166.17636pt>
+File: figures/f1_vs_k.pdf Graphic file (type pdf)
+<use figures/f1_vs_k.pdf>
+Package pdftex.def Info: figures/f1_vs_k.pdf  used on input line 372.
+(pdftex.def)             Requested size: 241.14749pt x 167.568pt.
 
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 349.
-
-
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 349.
-
-
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 360.
-
-
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 360.
+Class acmart Warning: A possible image without description on input line 377.
 
 
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 367.
+Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 385.
 
 
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 367.
+Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 385.
 
 
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 381.
+Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 396.
 
 
-Package natbib Warning: Citation `unknown' on page 3 undefined on input line 381.
+Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 396.
 
 
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 381.
+Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 403.
 
 
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 387.
+Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 403.
 
 
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 387.
+Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 417.
 
-(./paper.bbl)
+
+Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 417.
+
+
+Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 423.
+
+
+Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 423.
+
+(./paper.bbl
+LaTeX Font Info:    Font shape `T1/LinuxLibertineT-TLF/m/it' will be
+(Font)              scaled to size 7.0pt on input line 61.
+)
 
 Package natbib Warning: There were undefined citations.
+
+
+Class acmart Warning: Some images may lack descriptions.
+(acmart)              ACM is committed to complying with the upcoming US ADA https://accessiblyapp.com/accessibility-compliance/ada/ and European Accessibility Act (EAA) https://accessiblyapp.com/accessibility-compliance/eaa/ regulations by actively working to ensure our publications and application services are accessible to individuals with disabilities, adhering to the WCAG guidelines to provide a seamless experience for all users, and regularly reviewing our accessibility practices to maintain compliance with evolving standards. 
+(acmart)              To this end, we strongly encourage our authors to provide alternative text and captions for images and multimedia content. It is also important to optimize color contrast for the visually impaired. Taking these important steps when creating your papers will ensure that the widest possible audience can ingest your work..
 
 
 Package balance Warning: You have called \balance in second column
 (balance)                Columns might not be balanced.
 
-[3.3] (/usr/local/texlive/2026/texmf-dist/tex/generic/stringenc/se-pdfdoc.def
+[3.3 <./figures/f1_vs_k.pdf>] (/usr/local/texlive/2026/texmf-dist/tex/generic/stringenc/se-pdfdoc.def
 File: se-pdfdoc.def 2019/11/29 v1.12 stringenc: PDFDocEncoding
 ) (/usr/local/texlive/2026/texmf-dist/tex/generic/stringenc/se-utf8.def
 File: se-utf8.def 2019/11/29 v1.12 stringenc: UTF-8
@@ -1116,21 +1123,21 @@ LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
 Package rerunfilecheck Info: File `paper.out' has not changed.
-(rerunfilecheck)             Checksum: DF5E5A1E672F86FA4A69766DA4739265;3085.
+(rerunfilecheck)             Checksum: 668820CC640AEFB17C4941B82C6D4D88;3085.
  ) 
 Here is how much of TeX's memory you used:
- 21323 strings out of 467525
- 345122 string characters out of 5418982
- 841011 words of memory out of 5000000
- 49300 multiletter control sequences out of 15000+600000
- 811424 words of font info for 381 fonts, out of 8000000 for 9000
+ 21430 strings out of 467525
+ 347703 string characters out of 5418982
+ 844435 words of memory out of 5000000
+ 49331 multiletter control sequences out of 15000+600000
+ 824219 words of font info for 426 fonts, out of 8000000 for 9000
  1302 hyphenation exceptions out of 8191
  90i,12n,131p,1072b,623s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</usr/local/texlive/2026/texmf-dist/fonts/type1/public/inconsolata/Inconsolata-zi4r.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/newtx/LibertineMathMI.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/newtx/LibertineMathMI7.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinBiolinumT.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinBiolinumTB.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinBiolinumTI.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinLibertineT.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinLibertineTB.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinLibertineTI.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/newtx/txexs.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/newtx/txmiaX.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/newtx/txsys.pfb>
-Output written on paper.pdf (4 pages, 469102 bytes).
+</usr/local/texlive/2026/texmf-dist/fonts/type1/public/inconsolata/Inconsolata-zi4b.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/inconsolata/Inconsolata-zi4r.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/newtx/LibertineMathMI.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/newtx/LibertineMathMI7.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinBiolinumT.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinBiolinumTB.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinBiolinumTI.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinLibertineT.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinLibertineTB.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinLibertineTBI.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinLibertineTI.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/newtx/txexs.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/newtx/txmiaX.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/newtx/txsys.pfb>
+Output written on paper.pdf (4 pages, 528989 bytes).
 PDF statistics:
- 209 PDF objects out of 1000 (max. 8388607)
- 173 compressed objects within 2 object streams
- 41 named destinations out of 1000 (max. 500000)
- 95409 words of extra memory for PDF output out of 106986 (max. 10000000)
+ 282 PDF objects out of 1000 (max. 8388607)
+ 205 compressed objects within 3 object streams
+ 48 named destinations out of 1000 (max. 500000)
+ 104630 words of extra memory for PDF output out of 106986 (max. 10000000)
 

@@ -85,17 +85,17 @@ computed over all queries \cite{Goebel2025COLIEE}:
 
 \subsection{About the Dataset}
 \subsubsection{How the Data Is Formatted}
-The COLIEE dataset corpus is a in plain-text case files. A JSON file holds the 
-labels, whoses keys are the query cases, each mapped to a list of its noticed cases. 
+The COLIEE dataset corpus is a set of plain-text case files. A JSON file holds the
+labels, whose keys are the query cases, each mapped to a list of its noticed cases. 
 The training file has every list filled in, whereas the test file has the lists removed. 
-The training set has an average of \tbd{mean} noticed cases per query.
+The training set has an average of 4.12 noticed cases per query.
 
 COLIEE provides 2,001 labelled training queries and 400 test queries. This
-gives us a corpus of 7708 cases and a total of 322,575 paragraphs in
+gives us a corpus of 7,708 cases and a total of 322,575 paragraphs in
 our index.
 
 The cases themselves are stored as plain-text files, and many contain both an
-English and a French version. Cases are long, containing on average \tbd{mean}
+English and a French version. Cases are long, containing on average 42
 paragraphs.
 
 \subsubsection{Redacted Information}
@@ -104,24 +104,6 @@ Within each case, citations and references to other cases are replaced with
 \texttt{DATE} variants). Citations are removed from the dataset so that the task
 measures how accurately a system can find decision-supporting cases for a given
 case.
-
-\plannote{Courtney}{Finish the Problem subsection:
-\begin{itemize}
-  \item Formal task: query case $q$, candidate pool $D$ (all cases in the
-    release); output a \emph{set} of noticed cases per query, scored by micro
-    P/R/F1, so choosing how many to return ($k$) matters.
-  \item Why it is hard: citations are replaced by \texttt{FRAGMENT\_SUPPRESSED}
-    (and CITATION/REFERENCE/DATE variants), cases are long (paragraph counts),
-    many are bilingual English then French, and relevant cases are few per query
-    (report the mean noticed cases per query from the train labels).
-  \item Data numbers to state: 2,001 labelled training queries, 400 test queries
-    (\texttt{task1\_test\_no\_labels\_2026.json}), corpus size in cases and in
-    paragraphs (350,459 paragraphs in our index).
-  \item Cite the COLIEE overview \cite{10.1145/3769126.3785016} and the task
-    page.
-  \item Also fix the typos already above (``satisify'', ``Candian'', ``give
-    case'', ``Task 1 ask'').
-\end{itemize}}
 
 \subsection{Our Approach}
 We based our approach on systems submitted to previous COLIEE legal case tasks:
@@ -159,10 +141,10 @@ first stage over using the whole case as the query.
   between both of us.
 \begin{itemize}
   \item \textbf{COLIEE Task 1 history (Courtney):} overview papers
-    \cite{10.1145/3769126.3785016}; how winning systems are built: lexical first
+    \cite{Goebel2025COLIEE}; how winning systems are built: lexical first
     stage + reranking; THUIR 2023 (our baseline; add bib entry); ABAI 2026
     multi-stage GraphRAG system and their cross-validation-to-test gap finding
-    \cite{unknown} (rename that bib key to something like \texttt{cho2026abai}).
+    \cite{Cho2026ABAI}.
   \item \textbf{Lexical retrieval and long documents (Courtney):} BM25
     (Robertson \& Zaragoza; add bib entry); passage-level / MaxP scoring for
     long documents (Dai \& Callan 2019, add bib entry); prior use of citation
@@ -191,6 +173,7 @@ All documents are passed through the same pipeline. This was done to ensure that
 there is uniformity among the data and to help with indexing. The steps were
 applied in the following order:
 
+\begin{sloppypar}
 \begin{enumerate}
   \item \textbf{Text cleaning.} Extra whitespace was removed from each document
     to help separate it into paragraphs.
@@ -200,65 +183,110 @@ applied in the following order:
   \item \textbf{Date extraction.} We extracted each case's date from its header
     section, which we found in about 2,952 files. Where no header date was
     found, we took the latest year mentioned anywhere in the case. We found 
-    that before checking for that we had 1,665 labelled pairs that cited case 
+    that before applying this rule, 1,665 labelled pairs had the cited case
     dated after the query. After this rule only 322 of the 8,251 labelled pairs
-    had dates after the query.
+    had dates after the query. At retrieval time we use the year as a filter:
+    candidates dated more than one year after the query case are removed, with
+    the one-year margin allowing for errors in the estimated dates.
   \item \textbf{French removal.} We found that 897 of the training cases were
     bilingual. In cases containing both English and French, paragraph numbers
-    restart at 1, which gave those cases duplicate paragraph ids. Using the
-    \texttt{langdetect} package \tbd{citation} we detected whether each
-    paragraph was in French, and dropped the French paragraphs. This removed
-    \tbd{number of} paragraphs from the dataset. Cases that were only in French
-    were kept.
+    restart at 1, which gave those cases duplicate paragraph ids. We split
+    each paragraph into sentences and used the \texttt{langdetect} package
+    \cite{danilak2021langdetect} to detect whether each sentence was in French.
+    Sentences too short to judge take the language of the nearest sentence
+    that was decided, since the French half of a bilingual case is one
+    contiguous block. French sentences were dropped, along with any paragraph
+    left empty, which reduced the collection by 34,424 paragraphs. Cases that
+    were only in French were kept, and we made each remaining paragraph id
+    unique.
+  \item \textbf{Citation markers.} Suppressed citations appear as markers such
+    as \texttt{FRAGMENT\_SUPPRESSED}, \texttt{CITATION\_SUPPRESSED},
+    \texttt{REFERENCE\_SUPPRESSED}, and \texttt{DATE\_SUPPRESSED}, sometimes
+    wrapped in angle brackets or glued together (e.g.\
+    \texttt{CITATION\_SUPPRESSED}\allowbreak\texttt{FRAGMENT\_SUPPRESSED}). One regular expression
+    matches all of these forms. The markers are kept long enough to locate the
+    citation contexts (step 6) and are then removed from the indexed text, so
+    that they are not tokenized. \texttt{DATE\_SUPPRESSED} hides a date rather
+    than a cited case, so it is removed but does not start a context. A query
+    case contains on average 22.0 citation markers (median 16) in the raw
+    text, not counting \texttt{DATE\_SUPPRESSED} and including both halves of
+    bilingual cases.
+  \item \textbf{Citation-context extraction.} For each citation marker we keep
+    the sentence that contains it plus one sentence before and one after.
+    Sentences are split with a rule-based splitter that ignores the periods in
+    common legal abbreviations (e.g.\ \emph{v.}, \emph{para.}, \emph{S.C.},
+    \emph{F.C.}). Overlapping windows within a paragraph are merged so that no
+    sentence is used twice, the markers are removed, and contexts shorter than
+    five words are dropped. Contexts are taken from the French-free text. Each
+    query case has a mean of 11.3 and a median of 9 contexts, and only 2 of the
+    2,001 labelled query cases have none; those fall back to the full case
+    text as the query. Figure~\ref{fig:context} shows an example.
   \item \textbf{Tokenization and filtering.} We tokenized each paragraph by
     lowercasing, splitting on underscores, and removing NLTK English stopwords.
     We chose not to perform any stemming.
 \end{enumerate}
+\end{sloppypar}
 
-\plannote{Courtney}{Expand the list above (Person B checks the tokenizer item,
-  since they wrote it):
-\begin{itemize}
-  \item \textbf{French removal (new step):} 897 training cases are bilingual
-    (English then French; paragraph numbers restart at [1], which caused
-    duplicate paragraph ids); only 12 are French-only. State how French is
-    detected and dropped, and how many paragraphs this removes.
-  \item \textbf{Citation markers:} list the variants we normalize
-    (\texttt{FRAGMENT\_SUPPRESSED}, \texttt{CITATION\_SUPPRESSED},
-    \texttt{REFERENCE\_SUPPRESSED}, \texttt{DATE\_SUPPRESSED}, and glued forms).
-    Report how many markers per query case on average.
-  \item \textbf{Citation-context extraction:} the window around each marker
-    (state window size in sentences or tokens) becomes a context; give the count
-    of contexts per query (mean/median). Short worked example in a figure or
-    small box.
-  \item \textbf{Case year:} rule = the header date line (``Month D, YYYY.'',
-    found in about 2,952 files), otherwise the latest year mentioned in the
-    text. Report the check: label pairs where the cited case is dated after the
-    query drop from 1,665 to 322 of 8,251. Say how the year is used (filter
-    candidates newer than the query).
-  \item \textbf{Tokenization (fill in item 4):} lowercase, split underscores,
-    NLTK English stopwords, no stemming (from
-    \texttt{config/preprocessing.yaml}); say whether stemming was tried.
-  \item \textbf{Table 1:} collection statistics before/after preprocessing:
-    cases, paragraphs, mean tokens per case and per paragraph, bilingual cases
-    removed/trimmed.
-  \item Fix typos: ``Separtion'', ``removed of extra whitespace''.
-\end{itemize}}
+\begin{table}[t]
+  \centering
+  \caption{Statistics of the COLIEE 2026 Task~1 training collection before and
+  after preprocessing. \emph{Before} counts the raw case files, split on their
+  \texttt{[n]} paragraph markers, with whitespace tokens. \emph{After} counts the
+  processed corpus with French sentences and suppression markers removed,
+  tokenized with our pipeline (lowercased, stopwords removed).
+  A case is bilingual if it contains a French translation.}
+  \label{tab:collection}
+  \small
+  \begin{tabular}{lrr}
+    \toprule
+    & Before & After \\
+    \midrule
+    Cases                     & 7708 & 7708 \\
+    Paragraphs                & 356999 & 322575 \\
+    Mean tokens per case      & 4659.4 & 2121.9 \\
+    Mean tokens per paragraph & 100.6 & 50.7 \\
+    Bilingual cases           & 139 & 3981 \\
+    French paragraphs removed & --     & 634 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \small
+  \fbox{\parbox{\dimexpr\columnwidth-2\fboxsep-2\fboxrule\relax}{
+  \textbf{Raw text} (case 000430, paragraph 17): According to the case law, a
+  panel need not comment on each of the documents filed if, in light of the
+  evidence, the logic of the decision is expressed through the reasons
+  presented (see \texttt{<FRAGMENT\_SUPPRESSED>} (T.D.), per Rouleau J., at
+  paragraph 13). However, an outright dismissal on the ground of
+  non-credibility warrants additional explanation. \ldots
+
+  \medskip
+  \textbf{Extracted context:} According to the case law, a panel need not
+  comment on each of the documents filed if, in light of the evidence, the
+  logic of the decision is expressed through the reasons presented (see
+  (T.D.), per Rouleau J., at paragraph 13). However, an outright dismissal on
+  the ground of non-credibility warrants additional explanation.}}
+  \caption{A citation context. The marker sentence is the first sentence of
+    the paragraph, so the window holds it and the sentence after it.}
+  \label{fig:context}
+\end{figure}
+
+Table~\ref{tab:collection} summarizes the collection before and after
+preprocessing. The mean number of tokens per case is roughly cut in half. This
+is expected, since we remove the NLTK stopwords and citation markers, and the
+French half of each bilingual case. The mean number of tokens per paragraph
+decreases for the same reasons.
 
 \subsection{Baseline}
-% REVIEW: the baseline is the "full" query (whole query case) over paragraphs
-% with max scoring; the first sentence reads as if BM25 gets only relevant
-% paragraphs. Also say how k1 and b were tuned on train.
-Our baseline verison of the BM25 model took the whole query case and applied it 
-over paragraphs with max scoring. 
+Our baseline version of the BM25 model took the whole query case and applied it
+over paragraphs with max scoring. For our BM25 model we used $k_1 = 1.5$ and
+$b = 0.75$.
 
-In our version of THUIR 2023, our BM25 is only given presumed relevant
-paragraphs over cases, with the whole query case as the query. For our BM25
-model we used $k_1 = \tbd{value}$ and $b = \tbd{value}$.
-
-\plannote{Courtney}{Our version of THUIR 2023: BM25 over cases with the whole
-  query case as the query. Give BM25 parameters ($k_1$, $b$) and how they were
-  tuned on train (grid values). Say what we kept and dropped from THUIR and why.
-  This is the ``full'' row in Table~2.}
+\plannote{Courtney}{Say how $k_1$ and $b$ were tuned on train (grid values;
+  tuned on contexts\_sum with the year filter and reused for every row). Say
+  what we kept and dropped from THUIR and why. This is the ``Full'' row in
+  Table~\ref{tab:h1}.}
 
 \subsection{H1: Citation-Context Queries and Paragraph Max Scoring}
 \plannote{Courtney}{
@@ -298,19 +326,19 @@ model we used $k_1 = \tbd{value}$ and $b = \tbd{value}$.
 \section{Evaluation and Results}
 
 \subsection{Experimental Setup}
-For our experiment we decided to split the 2,001 orginally given train queries
-into a 80/20 split. This gave us 1,600 train queries and 401 validation queries.
-These ids were fixed. 
+For our experiment we decided to split the 2,001 originally given train queries
+into an 80/20 split. This gave us 1,600 train queries and 401 validation queries.
+These ids were fixed.
+
 \plannote{Shared}{
 \begin{itemize}
-  \item Split: the 2,001 labelled queries are divided into 1,600 train / 401 val
-    (fixed ids in \texttt{splits/}). All tuning (BM25 params, $k$, LightGBM) on
-    train, comparisons on val.
+  \item Say that all tuning (BM25 params, $k$, LightGBM) is on train and
+    comparisons are on val.
   \item Test: the 400 official 2026 test queries; labels used once, for the
-    final rows of Table~4 only, never for choosing settings.
-  \item Metrics: micro precision, recall and F1 at $k$ (official COLIEE measure,
-    formulas in one line) and Recall@100 for the first stage. Same
-    \texttt{eval.py} for every run.
+    final table only, never for choosing settings.
+  \item Metrics: micro P/R/F1 at $k$ (point back to the formulas in the
+    Introduction) and Recall@100 for the first stage. Same \texttt{eval.py} for
+    every run.
   \item Significance: paired test over queries (e.g.\ randomization or bootstrap
     on per-query F1) for the main comparisons.
 \end{itemize}}
@@ -318,7 +346,9 @@ These ids were fixed.
 \subsection{H1 Results}
 \begin{table*}[t]
   \centering
-  \caption{Results of hypothesis 1: val, 401 queries, k1=1.5, b=0.75. K = 5}
+  \caption{Hypothesis 1 results on val (401 queries), BM25 with $k_1=1.5$,
+    $b=0.75$, and paragraph max scoring; $k=5$.}
+  \label{tab:h1}
   \small
   \begin{tabular}{lrrrr}
     \toprule
@@ -331,21 +361,27 @@ These ids were fixed.
     \midrule
     \multicolumn{5}{l}{\emph{With Year Filter}} \\
     Full & 0.1157 & 0.1383 & 0.1260 & 0.5498 \\
-    Context\_sum & 0.1446 & 0.1729 & 0.1575 & 0.4651 \\
+    Context\_sum & 0.1446 & 0.1729 & 0.1575 & 0.5575 \\
     Context\_max & 0.1282 & 0.1532 & 0.1396 & 0.4651 \\
     \bottomrule
   \end{tabular}
 \end{table*}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/f1_vs_k.pdf}
+  \caption{Micro F1 against $k$ on train (1,600 queries) for the full-case
+    query and contexts\_sum, both with the year filter. The dashed line marks
+    the chosen $k=5$.}
+  \label{fig:f1k}
+\end{figure}
+
 \plannote{Courtney}{
 \begin{itemize}
-  \item \textbf{Table 2 (val):} rows = full, contexts\_sum, contexts\_max, each
-    with and without paragraph max scoring, with and without year filter.
-    Columns = P@$k$, R@$k$, F1@$k$, Recall@100.
-  \item \textbf{Figure 2:} F1 vs.\ $k$ ($k=1..20$) on train for full vs.\ best
-    contexts variant (from \texttt{--sweep}); mark the chosen $k$.
+  \item 2--3 sentences: is H1 supported? Size of gain over Full and
+    significance. Refer to Table~\ref{tab:h1} and Figure~\ref{fig:f1k}.
   \item \textbf{Figure 3 (optional):} Recall@$n$ for $n=10..100$, showing how
     much the first stage leaves for the reranker.
-  \item 2--3 sentences: is H1 supported? Size of gain and significance.
 \end{itemize}}
 
 \subsection{H2 Results}
@@ -376,7 +412,7 @@ end, after all choices are frozen.}
   \item \textbf{Person B:} error analysis of the reranker: truncation of long
     cases, cases where it promotes wrong candidates; cost vs.\ gain.
   \item \textbf{Shared:} val vs.\ test gap (compare with ABAI's
-    cross-validation-to-test gap \cite{unknown}); limitations (one split,
+    cross-validation-to-test gap \cite{Cho2026ABAI}); limitations (one split,
     simplified THUIR, compute limits).
 \end{itemize}}
 
