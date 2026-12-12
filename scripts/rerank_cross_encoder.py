@@ -10,7 +10,7 @@ import argparse
 import json
 from pathlib import Path
 from tqdm import tqdm
-from src.rerank.cross_encoder import LegalCrossEncoder
+from src.rerank.cross_encoder import LegalCrossEncoder, MODEL_NAME
 
 def load_corpus(corpus_path):
     """
@@ -32,9 +32,9 @@ def load_corpus(corpus_path):
 
             corpus[case_id] = case
 
-        print(f"Loaded {len(corpus)} legal cases.")
+    print(f"Loaded {len(corpus)} legal cases.")
 
-        return corpus
+    return corpus
 
 def load_run(run_path, top_k=100):
     """
@@ -103,7 +103,7 @@ def rerank_queries(corpus, rankings, reranker):
             ]
 
             if not paragraphs:
-                paragaphs = [candidate_case["text"]]
+                paragraphs = [candidate_case["text"]]
 
             score = reranker.score_case(citation_passages, paragraphs)
 
@@ -117,7 +117,7 @@ def rerank_queries(corpus, rankings, reranker):
 
     return results
 
-def write_run(results, output_path):
+def write_run(results, output_path, tag="cross_encoder"):
     """
     Write reranked candidates in TREC.
     """
@@ -134,7 +134,7 @@ def write_run(results, output_path):
 
                 file.write(
                     f"{qid} Q0 {docid} {rank} "
-                    f"{score:.8f} cross_encoder\n"
+                    f"{score:.8f} {tag}\n"
                 )
 
     print(f"Results saved to {output_path}")
@@ -147,6 +147,8 @@ def main():
     parser.add_argument("--output", required=True, help="Path to the output TREC run")
     parser.add_argument("--top-k", type=int, default=100, help="Number of candidates to rerank per query")
     parser.add_argument("--batch-size", type=int, default=32, help="Cross-encoder prediction batch size")
+    parser.add_argument("--model", default=MODEL_NAME, help="Pretrained model name or fine-tuned checkpoint path")
+    parser.add_argument("--tag", default="cross_encoder", help="TREC run identifier")
 
     args = parser.parse_args()
 
@@ -155,10 +157,10 @@ def main():
 
     corpus = load_corpus(args.corpus)
     rankings = load_run(args.bm25_run, top_k=args.top_k)
-    reranker = LegalCrossEncoder(batch_size=args.batch_size)
+    reranker = LegalCrossEncoder(model_name=args.model, batch_size=args.batch_size)
     results = rerank_queries(corpus, rankings, reranker)
 
-    write_run(results, args.output)
+    write_run(results, args.output, tag=args.tag)
 
 
 if __name__ == "__main__":
