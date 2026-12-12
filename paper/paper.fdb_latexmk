@@ -1,14 +1,14 @@
 # Fdb version 4
-["bibtex paper"] 1797023463.01208 "paper.aux" "paper.bbl" "paper" 1797023463.87745 0
+["bibtex paper"] 1797023463.01208 "paper.aux" "paper.bbl" "paper" 1797024290.25603 0
   "./references.bib" 1797015928.49569 2527 9e7d7bc4ed09dfb366462d44f4d1e6a3 ""
   "/usr/local/texlive/2026/texmf-dist/bibtex/bst/acmart/ACM-Reference-Format.bst" 1748720794 93560 12e0ced1522ea2bfa9b2fb12855c7e9e ""
-  "paper.aux" 1797023463.63489 3040 78178477006c11026e89131d9ac81f0f "pdflatex"
+  "paper.aux" 1797024290.02214 3040 78178477006c11026e89131d9ac81f0f "pdflatex"
   (generated)
   "paper.bbl"
   "paper.blg"
   (rewritten before read)
-["pdflatex"] 1797023463.08487 "/Users/courtneyjackson/Documents/GitHub/COS587_Final_Project_CE/paper/paper.tex" "paper.pdf" "paper" 1797023463.87757 0
-  "/Users/courtneyjackson/Documents/GitHub/COS587_Final_Project_CE/paper/paper.tex" 1797023461.10173 13711 612fee370df4d9f69d33a014fe70e31a ""
+["pdflatex"] 1797024289.45527 "/Users/courtneyjackson/Documents/GitHub/COS587_Final_Project_CE/paper/paper.tex" "paper.pdf" "paper" 1797024290.25615 0
+  "/Users/courtneyjackson/Documents/GitHub/COS587_Final_Project_CE/paper/paper.tex" 1797024289.28139 14061 dfecae55ff3b48265770dd3d0b600ab4 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/inconsolata/i4-t1-4.enc" 1558214095 7693 0f2dce6d313c82989ec3a67fc24df2a0 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/libertine/lbtn_25tcsq.enc" 1490131464 2921 8ca0eb0831f9bc5da080d3697cfe67bf ""
   "/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/libertine/lbtn_76gpa5.enc" 1490131464 2933 9ad527ce78d7c5fa0a642dead095f172 ""
@@ -197,10 +197,10 @@
   "/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1790705670 5573038 b99aad5e4898a9034e953632f940512b ""
   "/usr/local/texlive/2026/texmf-var/web2c/pdftex/pdflatex.fmt" 1774209607 3636776 dc5fa9b6b1453b9d196cd42edf876004 ""
   "/usr/local/texlive/2026/texmf.cnf" 1774209515 577 648cd9f92f9c0eac486f4c71c85cfbbe ""
-  "paper.aux" 1797023463.63489 3040 78178477006c11026e89131d9ac81f0f "pdflatex"
+  "paper.aux" 1797024290.02214 3040 78178477006c11026e89131d9ac81f0f "pdflatex"
   "paper.bbl" 1797023463.08267 3152 52b04656029711fbaea1066b1f64e2d0 "bibtex paper"
-  "paper.out" 1797023463.63528 2913 ed6cfc2a6b8e691a038865fb15e5b263 "pdflatex"
-  "paper.tex" 1797023461.10173 13711 612fee370df4d9f69d33a014fe70e31a ""
+  "paper.out" 1797024290.0227 2913 ed6cfc2a6b8e691a038865fb15e5b263 "pdflatex"
+  "paper.tex" 1797024289.28139 14061 dfecae55ff3b48265770dd3d0b600ab4 ""
   (generated)
   "paper.aux"
   "paper.log"
