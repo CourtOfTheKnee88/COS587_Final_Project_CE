@@ -12,15 +12,17 @@ Scores documents against a query using Okapi BM25 with a non-negative IDF
 The model works on tokens, not text. Callers tokenize queries with the same
 saved preprocessing config that was used to build the index.
 
+The index holds paragraphs, but COLIEE ranks whole cases, so a case's
+score is the score of its best paragraph ("MaxP").
+
 Usage:
-    from src.model.bm25 import BM25Model
+    from src.models.bm25 import BM25Model
 
     model = BM25Model(corpus_index, k1=0.9, b=0.4)
-    results = model.search(query_tokens, k=100)
+    results = model.search_cases(query_tokens, k=100, exclude="000002.txt")
 """
-import heapq
 import math
-from collections import Counter, defaultdict
+from collections import Counter
 
 import numpy as np
 
@@ -53,6 +55,11 @@ class BM25Model:
         self._postings_cache = {} # term -> (dock numbers, term frequencies) as arrays
         self.set_params(k1, b)
 
+        case_ids = corpus_index._case_ids                      # one entry per paragraph
+        self.case_names = sorted(set(case_ids))               # "000002.txt", ...
+        self.case_pos = {c: i for i, c in enumerate(self.case_names)}
+        self.para_case = np.array([self.case_pos[c] for c in case_ids], dtype=np.int32)
+
     def set_params(self, k1, b):
         """
         Change k1 and b, and recompute the length normalizations that depend on them.
@@ -72,84 +79,44 @@ class BM25Model:
         self.b = b
         self.length_norm = self._compute_length_norm()
 
-    def search(self, query_tokens, k=100):
-        """
-        Return the k highest-scoring documents for a query.
+    def case_scores(self, query_tokens):
+        """Each case's score = its best paragraph's score (the 'MaxP' rule)."""
+        para_scores = self.score_all(query_tokens)
+        scores = np.zeros(len(self.case_names), dtype=np.float64)
+        np.maximum.at(scores, self.para_case, para_scores)
+        return scores
 
-        Only documents containing at least one query term are scored. Query terms not 
-        in the index are skipped. A term repeated in the query is counted each time it appears.
+    def search_cases(self, query_tokens, k=100, exclude=None, allowed=None):
+        """Top-k (case_id, score). exclude: a case id to drop (the query itself).
+        allowed: optional boolean numpy array over self.case_names (e.g. year filter)."""
+        return self.top_cases(self.case_scores(query_tokens), k, exclude, allowed)
 
-        Args:
-            query_tokens (list of str): Query, already tokenized with the index's preprocessing config.
-            k (int): Maximum number of results to return.
-        
-        Returns:
-            list of (paragraph_id, score): Up to k (paragraph_id, score) pairs, sorted descending by score. Equal
-            scores are ordered by internal document number so runs are reproducible. Empty if no query term is in the index.
-
-            paragraph_id(i): the document ID string for internal document number i
-        """
+    def top_cases(self, scores, k=100, exclude=None, allowed=None):
+        """Top-k (case_id, score) from an array of case scores (one per
+        self.case_names entry). Used directly when several queries' case
+        scores are combined, e.g. one query per citation context."""
+        scores = scores.copy()
+        if allowed is not None:
+            scores[~allowed] = 0.0
+        if exclude is not None and exclude in self.case_pos:
+            scores[self.case_pos[exclude]] = 0.0
+        candidates = np.flatnonzero(scores)
+        # Highest score first; ties broken by case order so runs are reproducible.
+        order = candidates[np.lexsort((candidates, -scores[candidates]))][:k]
+        return [(self.case_names[i], float(scores[i])) for i in order]
+    
+    def score_all(self, query_tokens):
+        """BM25 score of every paragraph (numpy array, 0 where no query term matches)."""
         scores = np.zeros(self.corpus_index.num_docs, dtype=np.float64)
         k1_plus_1 = self.k1 + 1
-
         for term, query_count in Counter(query_tokens).items():
             idf = self.idf.get(term)
-            if idf is None: # term not in the index
+            if idf is None:
                 continue
-            paragraph_numbers, term_frequencies = self._postings_array(term)
+            doc_numbers, term_frequencies = self._postings_array(term)
             weight = query_count * idf * k1_plus_1
-
-            # Every document in the term's postings at once. Each document appears
-            # at most once in a term's postings, so += with an index array is safe
-            scores[paragraph_numbers] += (
-                weight * term_frequencies / (term_frequencies + self.length_norm[paragraph_numbers])
-            )
-        
-        # Every matched document has a positive score, since IDF and tf are positive
-        candidates = np.flatnonzero(scores)
-        if candidates.size == 0:
-            return []
-        candidate_scores = scores[candidates]
-
-        if candidates.size > k:
-            # Keep everything scoring at least the k-th highest score. This includes
-            # all documents tied at the cutoff, so the tie-break below stays exact.
-            cutoff = np.partition(candidate_scores, candidates.size - k)[candidates.size - k]
-            keep = candidate_scores >= cutoff
-            candidates, candidate_scores = candidates[keep], candidate_scores[keep]
-        
-        # Sort by score (highest first), then by document number for ties
-        order = np.lexsort((candidates, -candidate_scores))[:k]
-        return [
-            (self.corpus_index.paragraph_id(int(paragraph_number)), float(score))
-            for paragraph_number, score in zip(candidates[order], candidate_scores[order])
-        ]
-    
-    def score(self, query_tokens, paragraph_id):
-        """
-        Compute the BM25 score of a single document for a query.
-
-        Slower than search(), since it looks up each term separately. Meant for tests and debugging, e.g.,
-        checking a score worked out manually.
-
-        Args:
-            query_tokens (list of str): Query, already tokenized.
-            paragraph_id: The document to score.
-        
-        Returns:
-            float: The document's score; 0.0 if it contains no query terms.
-        """
-        target = self.corpus_index.paragraph_number(paragraph_id)
-        total = 0.0
-        for term in query_tokens:
-            idf = self.idf.get(term)
-            if idf is None: # term not in the index
-                continue
-            paragraph_numbers, term_frequencies = self.corpus_index.postings(term)
-            for paragraph_number, tf in zip(paragraph_numbers, term_frequencies):
-                if paragraph_number == target:
-                    total += self._term_score(idf, tf, paragraph_number)
-        return total
+            scores[doc_numbers] += weight * term_frequencies / (term_frequencies + self.length_norm[doc_numbers])
+        return scores
     
     def _term_score(self, idf, tf, paragraph_number):
         """

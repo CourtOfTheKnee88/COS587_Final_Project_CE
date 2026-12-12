@@ -171,15 +171,22 @@ def build_and_save_index(collection_path, index_path):
     return index
 
 if __name__ == "__main__":
+    import argparse
+
     repo_root = Path(__file__).resolve().parents[2]
     processed_dir = repo_root / "data" / "processed"
 
+    parser = argparse.ArgumentParser(description="Build the BM25 paragraph index.")
+    parser.add_argument("--corpus", type=Path, default=processed_dir / "coliee_corpus.jsonl",
+                        help="Corpus jsonl (default: train corpus)")
+    parser.add_argument("--out", type=Path, default=processed_dir / "coliee_index.json",
+                        help="Index file to write (default: data/processed/coliee_index.json)")
+    args = parser.parse_args()
+    # Test pool: python -m src.index.index --corpus data/processed/coliee_test_corpus.jsonl --out data/processed/coliee_test_index.json
+
     # Build the index from our processed legal paragraphs.
-    print("Building COLIEE paragraph index...")
-    coliee_index = build_and_save_index(
-        processed_dir / "coliee_corpus.jsonl",
-        processed_dir / "coliee_index.json"
-    )
+    print("Building COLIEE paragraph index from", args.corpus)
+    coliee_index = build_and_save_index(args.corpus, args.out)
 
     print("Paragraphs indexed:", coliee_index.num_docs)
     print("Cases indexed:", coliee_index.num_cases)
