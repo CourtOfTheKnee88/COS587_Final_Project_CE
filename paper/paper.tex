@@ -106,35 +106,56 @@ measures how accurately a system can find decision-supporting cases for a given
 case.
 
 \subsection{Our Approach}
-We based our approach on systems submitted to previous COLIEE legal case tasks:
-we looked for what worked best for other teams and how we could improve on it.
-We re-implement the THUIR system from COLIEE 2023 in a simplified form. It uses
-a lexical BM25 first stage fused with a learned reranker, and we add year
-filtering. From this we form two hypotheses to assess our results.
+We based our approach on systems submitted to previous COLIEE legal case
+tasks: we looked for what worked best for other teams and how we could improve
+on it. We chose the THUIR system from COLIEE 2023
+\cite{li2023thuircoliee2023incorporatingstructural} as our baseline. THUIR
+combined a lexical first stage with a learned reranker and filtered candidates
+by year. We re-implement a simplified version of this pipeline ourselves rather
+than running their code, and use it to test two hypotheses.
 
-\textbf{Hypothesis 1.} Based on results from THUIR, the largest
-contributor to how well models performed was preprocessing \cite{li2023thuircoliee2023incorporatingstructural}. 
-We build queries from the passages around where citations and references were suppressed. 
-This context surrounding the redactions likely contains information about the cited
-case. We then match candidates paragraph by paragraph. We expect these
-citation-context queries, together with paragraph max scoring, to improve our
-first stage over using the whole case as the query.
+\textbf{Baseline.} Our baseline follows THUIR's first stage. The full text of
+the query case is issued as a single BM25 query against an index of
+paragraphs, and each candidate case is scored by its best-matching paragraph
+(paragraph max scoring). BM25 parameters ($k_1 = 1.5$, $b = 0.75$) and the
+number of cases returned per query ($k = 5$) are tuned on the training split
+only. Section~\ref{sec:method} gives the details.
 
-\plannote{Shared}{Rewrite into one tight paragraph plus a contributions list:
+\textbf{Hypothesis 1.} Prior COLIEE systems, including THUIR, put substantial
+effort into preprocessing the case text before retrieval. A whole case makes a
+long and noisy query: even after preprocessing, a case averages about 2,100
+tokens, most of which say nothing about the cases it cites. The sentences
+around a suppressed citation, by contrast, describe the specific point that the
+cited case supports. We therefore hypothesize that \emph{using the citation
+contexts of a query case as separate BM25 queries, with each candidate's
+scores summed over the contexts, retrieves more noticed cases than using the
+whole case as one query}. A query case has on average 11.3 such contexts. We
+test this by comparing micro F1 at $k = 5$ and Recall@100 on the validation
+split against the baseline, with and without the year filter.
+
+\plannote{Person B}{\textbf{Hypothesis 2} paragraph: a neural/LLM reranker
+  improves results when its score is fused with BM25 features in LightGBM, but
+  not when it is used alone. 2--4 sentences in the same style as Hypothesis 1:
+  why you expect it, which model, and how it is measured.}
+
+Our contributions are as follows:
+\begin{sloppypar}
 \begin{itemize}
-  \item Baseline we model: THUIR at COLIEE 2023 (BM25/lexical first stage,
-    learned reranker, year filtering). Say we re-implement it in simplified
-    form, not run their code.
-  \item H1 (Courtney): citation-context queries + paragraph max scoring improve
-    the first stage over a whole-case query.
-  \item H2 (Person B): a neural/LLM reranker improves results when fused with
-    BM25 signals in LightGBM, but not when used alone.
-  \item Contributions bullets: (i) preprocessing pipeline for COLIEE 2026
-    (French removal, citation contexts, case year), (ii) H1 experiments, (iii)
-    H2 experiments, (iv) analysis of where each helps.
-  \item One sentence previewing the headline result (fill in after the test
-    run).
-\end{itemize}}
+  \item A preprocessing pipeline for COLIEE 2026 Task 1 that removes French
+    text at the sentence level (34,424 paragraphs dropped), extracts citation
+    contexts around suppressed citations, and estimates each case's year,
+    reducing the labelled pairs whose cited case appears newer than the query
+    from 1,665 to 322 of 8,251.
+  \item A comparison of whole-case and citation-context BM25 queries, with and
+    without year filtering, showing that summed citation-context queries raise
+    validation F1 at $k=5$ from 0.126 to 0.158 (Hypothesis 1).
+  \item \tbd{Person B: one line on the reranking and LightGBM fusion study
+    (Hypothesis 2) and its main result.}
+  \item An evaluation on the 400 official test queries, with test F1 of
+    \tbd{after the single test run}, and an analysis of where each part of the
+    system helps.
+\end{itemize}
+\end{sloppypar}
 
 \section{Related Work}
 \plannote{Shared}{About 0.75 column, three short paragraphs; split the citations
@@ -154,8 +175,6 @@ first stage over using the whole case as the query.
     learning-to-rank fusion with LightGBM / LambdaMART as used by THUIR and
     others. Add bib entries for each.
   \item Close with one sentence: what we test that these papers do not isolate.
-  \item Remove or use \cite{hearst2009search} (it is not in
-    \texttt{references.bib} yet, so it prints as ``?'').
 \end{itemize}}
 
 \section{Methodology}
@@ -281,7 +300,7 @@ decreases for the same reasons.
 \subsection{Baseline}
 Our baseline version of the BM25 model took the whole query case and applied it
 over paragraphs with max scoring. For our BM25 model we used $k_1 = 1.5$ and
-$b = 0.75$.
+$b = 0.75$. 
 
 \plannote{Courtney}{Say how $k_1$ and $b$ were tuned on train (grid values;
   tuned on contexts\_sum with the year filter and reused for every row). Say
@@ -289,20 +308,46 @@ $b = 0.75$.
   Table~\ref{tab:h1}.}
 
 \subsection{H1: Citation-Context Queries and Paragraph Max Scoring}
-\plannote{Courtney}{
+\subsubsection{Hypothesis} A query built solely from the passages around
+suppressed citations, and matched against candidates paragraph by paragraph,
+will raise first-stage Recall@100 and final micro F1 over the baseline.
+
+\subsubsection{Three Query Forms} To achieve our goal we tested three 
+different query forms.
+
 \begin{itemize}
-  \item State H1 as one testable sentence.
-  \item Three query forms, each with one equation: \textbf{full} (whole case as
-    one query); \textbf{contexts\_sum} (each citation context is its own query,
-    case score $=\sum$ over contexts); \textbf{contexts\_max} (case score
-    $=\max$ over contexts).
-  \item Paragraph max scoring: index paragraphs, a candidate case's score
-    $=\max$ of its paragraph scores (vs.\ scoring the whole case as one
-    document).
-  \item Year filter applied after scoring.
-  \item Output: top-100 per query in TREC format (\texttt{bm25.run}), which is
-    also the candidate set for H2.
-\end{itemize}}
+  \item \textbf{Full.} The whole case is the query:
+    $s(q,d) = \mathrm{MaxP}(q,d)$.
+  \item \textbf{Contexts\_sum.} Each citation context $c \in C_q$ is its own
+    query, and a case's score is the sum over contexts:
+    $s(q,d) = \sum_{c \in C_q} \mathrm{MaxP}(c,d)$.
+  \item \textbf{Contexts\_max.} As contexts\_sum, but a case's score is the
+    maximum over contexts: $s(q,d) = \max_{c \in C_q} \mathrm{MaxP}(c,d)$.
+\end{itemize}
+A query case with no citation contexts falls back to the Full query.
+
+\subsubsection{Paragraph Max Scoring} We calculate our paragraph max scoring
+by indexing our paragraphs, then judge a candidate's case score by the max of
+the paragraph scores:
+\begin{equation}
+  \mathrm{MaxP}(q,d) = \max_{p \in d} \mathrm{BM25}(q,p).
+\end{equation}
+We do this instead of scoring the whole case as one document. A cited case is
+usually relevant because of a few paragraphs, and in a long case those
+paragraphs would be diluted by the rest of the text. Scoring by the best
+paragraph lets a long case rank highly when one part of it matches the query
+well.
+
+It is also important to know that we apply the year filtering after we score,
+but before we cut each ranking to its top 100. Candidates dated more than one
+year after the query cannot be cited by it, so removing them frees those places
+in the top 100 for cases that could be relevant. This increases our Recall@100
+on the validation split from 0.5242 to 0.5498 for the Full query and from
+0.5265 to 0.5575 for contexts\_sum (Table~\ref{tab:h1}).
+
+\subsubsection{Output} We output the top-100 results per query, stored in
+the standard TREC run format. This serves as the candidate set for our second
+hypothesis.
 
 \subsection{H2: Neural/LLM Reranking Fused with BM25}
 \plannote{Person B}{
@@ -328,26 +373,37 @@ $b = 0.75$.
 \subsection{Experimental Setup}
 For our experiment we decided to split the 2,001 originally given train queries
 into an 80/20 split. This gave us 1,600 train queries and 401 validation queries.
-These ids were fixed.
+These ids were fixed. All tuning, including the BM25 parameters and the
+cutoff $k$, is done on the train split, and systems are compared on the
+validation split. The 400 official COLIEE 2026 test queries are used once, at
+the end, for the final results in Section~\ref{sec:test}; their labels are
+never used to choose settings.
 
-\plannote{Shared}{
-\begin{itemize}
-  \item Say that all tuning (BM25 params, $k$, LightGBM) is on train and
-    comparisons are on val.
-  \item Test: the 400 official 2026 test queries; labels used once, for the
-    final table only, never for choosing settings.
-  \item Metrics: micro P/R/F1 at $k$ (point back to the formulas in the
-    Introduction) and Recall@100 for the first stage. Same \texttt{eval.py} for
-    every run.
-  \item Significance: paired test over queries (e.g.\ randomization or bootstrap
-    on per-query F1) for the main comparisons.
-\end{itemize}}
+\textbf{Metrics.} We report micro precision, recall, and F1 at $k=5$, as
+defined in the Introduction, which is the official COLIEE measure. For the
+first stage we also report Recall@100: the share of all noticed cases that
+appear in the top 100 candidates, which bounds what a reranker can recover.
+Every run is scored with the same evaluation script.
+
+\textbf{Significance testing.} To check that a difference between two systems
+is not due to chance, we run two paired, two-sided tests over the validation
+queries. The first is a randomization (permutation) test on the micro metric
+itself: for each query we swap the two systems' results with probability 1/2,
+recompute the difference in micro F1@5 (or micro Recall@100), and repeat this
+10,000 times with a fixed random seed (0). The $p$-value is the share of
+shuffles whose difference is at least as large as the observed one. The second
+is a paired $t$-test on the per-query F1@5 and Recall@100 values. We call a
+difference significant when $p < 0.05$.
 
 \subsection{H1 Results}
 \begin{table*}[t]
   \centering
   \caption{Hypothesis 1 results on val (401 queries), BM25 with $k_1=1.5$,
-    $b=0.75$, and paragraph max scoring; $k=5$.}
+    $b=0.75$, and paragraph max scoring; $k=5$. Paired two-sided
+    randomization tests (10,000 permutations): contexts\_sum beats Full on
+    F1@5 both without ($p < 0.001$) and with the year filter ($p < 0.001$),
+    but the Recall@100 differences are not significant ($p = 0.90$ and
+    $p = 0.62$).}
   \label{tab:h1}
   \small
   \begin{tabular}{lrrrr}
@@ -355,7 +411,7 @@ These ids were fixed.
     & P@K & R@K & F1@K & Recall@100 \\
     \midrule
     \multicolumn{5}{l}{\emph{Without Year Filter}} \\
-    Full & 0.0988 & 0.1181 & 0.1076 & 0.5265 \\
+    Full & 0.0988 & 0.1181 & 0.1076 & 0.5242 \\
     Context\_sum & 0.1312 & 0.1568 & 0.1429 & 0.5265 \\
     Context\_max & 0.1187 & 0.1419 & 0.1293 & 0.4335 \\
     \midrule
@@ -376,13 +432,50 @@ These ids were fixed.
   \label{fig:f1k}
 \end{figure}
 
-\plannote{Courtney}{
-\begin{itemize}
-  \item 2--3 sentences: is H1 supported? Size of gain over Full and
-    significance. Refer to Table~\ref{tab:h1} and Figure~\ref{fig:f1k}.
-  \item \textbf{Figure 3 (optional):} Recall@$n$ for $n=10..100$, showing how
-    much the first stage leaves for the reranker.
-\end{itemize}}
+Table~\ref{tab:h1} supports Hypothesis~1 for F1 but not for recall. With the
+year filter, contexts\_sum raises F1@5 from 0.126 for the Full baseline to
+0.158, a relative gain of 25\%. Without the filter the gain is from 0.108 to
+0.143 (33\%). Both differences are significant (randomization $p < 0.001$;
+$t = 4.46$, $p < 0.001$ without the filter). Precision and recall at $k=5$ rise
+together, so the context queries place more noticed cases in the top five
+rather than trading one measure for the other. Summing over contexts also beats
+taking the maximum: contexts\_max reaches only 0.140 with the year filter,
+significantly below contexts\_sum ($p = 0.02$). A case that matches several
+contexts moderately is more likely to be cited than one that matches a single
+context very well. Figure~\ref{fig:f1k} shows that the advantage is not an
+artifact of the chosen cutoff: on train, contexts\_sum stays above Full for
+every $k$ from 1 to 20, and peaks at $k=5$ (F1 0.175), while Full peaks at
+$k=6$ (0.135).
+
+Recall@100, however, barely changes. Contexts\_sum finds 55.8\% of the noticed
+cases in its top 100 against 55.0\% for Full with the year filter, and 52.7\%
+against 52.4\% without it; neither difference is significant ($p = 0.62$ and
+$p = 0.90$). Contexts\_max is clearly worse here (46.5\%). The context queries
+therefore mainly \emph{reorder} the candidates that Full already finds, moving
+noticed cases toward the top, rather than bringing new ones in. For the
+reranker in Hypothesis~2 this has two consequences. Its candidate pool is about
+the same whichever query form produces it. And about 44\% of the noticed cases
+never reach the top 100, so they are out of reach for any reranker; the
+first stage sets a ceiling on the final recall.
+
+Figure~\ref{fig:recall} shows where in the ranking the two query forms differ.
+Contexts\_sum finds more noticed cases near the top (Recall@10 of 0.246
+against 0.211, and 0.341 against 0.298 at 20), but the gap closes as $n$
+grows and is under one point at $n = 100$. Neither curve has levelled off at
+100, so passing a deeper candidate list to the reranker would still add
+noticed cases.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/recall_at_n.pdf}
+  \caption{Micro Recall@$n$ on val (401 queries) for the full-case query and
+    contexts\_sum, both with the year filter, for $n = 10, 20, \ldots, 100$.}
+  \label{fig:recall}
+\end{figure}
+
+The year filter helps every query form, raising F1@5 for both Full (0.108 to
+0.126) and contexts\_sum (0.143 to 0.158), and raising Recall@100 by removing
+candidates that are too recent to be cited.
 
 \subsection{H2 Results}
 \plannote{Person B}{
@@ -396,6 +489,7 @@ These ids were fixed.
 \end{itemize}}
 
 \subsection{Final Test Results}
+\label{sec:test}
 \plannote{Shared}{
 \textbf{Table 4 (test, 400 queries):} BM25 baseline (full), best H1 system, best
 H2 system, with P/R/F1 at the chosen $k$. Add the COLIEE 2026 official top and
