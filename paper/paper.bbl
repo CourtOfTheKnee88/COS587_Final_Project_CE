@@ -36,21 +36,25 @@
 \providecommand\natexlab[1]{#1}
 \providecommand\showeprint[2][]{arXiv:#2}
 
-\bibitem[Cho et~al\mbox{.}(2026)]%
-        {unknown}
-\bibfield{author}{\bibinfo{person}{Minhan Cho}, \bibinfo{person}{Soyoung Park}, \bibinfo{person}{Daejin Choi}, {and} \bibinfo{person}{Jinyoung Han}.} \bibinfo{year}{2026}\natexlab{}.
-\newblock \bibinfo{title}{ABAI at COLIEE 2026 Task 1: Multi-Stage Retrieval with GraphRAG-Enhanced Meta-Learning, and a Post-Hoc Study of the Cross-Validation-to-Test Gap}.
+\bibitem[Goebel et~al\mbox{.}(2025)]%
+        {Goebel2025COLIEE}
+\bibfield{author}{\bibinfo{person}{Randy Goebel}, \bibinfo{person}{Yoshinobu Kano}, \bibinfo{person}{Mi-Young Kim}, \bibinfo{person}{Calum Kwan}, \bibinfo{person}{Ken Satoh}, \bibinfo{person}{Hiroaki Yamada}, {and} \bibinfo{person}{Masaharu Yoshioka}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{An Overview of the {COLIEE} 2025 Competition: Legal Case Law and Statute Law Information Retrieval and Entailment}. In \bibinfo{booktitle}{\emph{Proceedings of the Twentieth International Conference on Artificial Intelligence and Law}} (Chicago, IL, USA) \emph{(\bibinfo{series}{ICAIL '25})}. \bibinfo{publisher}{Association for Computing Machinery}, \bibinfo{address}{New York, NY, USA}, \bibinfo{pages}{506--515}.
 \newblock
-\href{https://doi.org/10.48550/arXiv.2609.26237}{doi:\nolinkurl{10.48550/arXiv.2609.26237}}
-
-
-\bibitem[Goebel et~al\mbox{.}(2026)]%
-        {10.1145/3769126.3785016}
-\bibfield{author}{\bibinfo{person}{Randy Goebel}, \bibinfo{person}{Yoshinobu Kano}, \bibinfo{person}{Mi-Young Kim}, \bibinfo{person}{Calum Kwan}, \bibinfo{person}{Ken Satoh}, \bibinfo{person}{Hiroaki Yamada}, {and} \bibinfo{person}{Masaharu Yoshioka}.} \bibinfo{year}{2026}\natexlab{}.
-\newblock \showarticletitle{An Overview of the COLIEE 2025 Competition: Legal Case Law and Statute Law Information Retrieval and Entailment}. In \bibinfo{booktitle}{\emph{Proceedings of the Twentieth International Conference on Artificial Intelligence and Law}} (Chicago, IL, USA) \emph{(\bibinfo{series}{ICAIL '25})}. \bibinfo{publisher}{Association for Computing Machinery}, \bibinfo{address}{New York, NY, USA}, \bibinfo{pages}{506–515}.
-\newblock
-\showISBNx{9798400719394}
+\showISBNx{979-8-4007-1939-4}
 \href{https://doi.org/10.1145/3769126.3785016}{doi:\nolinkurl{10.1145/3769126.3785016}}
+
+
+\bibitem[Li et~al\mbox{.}(2023)]%
+        {li2023thuircoliee2023incorporatingstructural}
+\bibfield{author}{\bibinfo{person}{Haitao Li}, \bibinfo{person}{Weihang Su}, \bibinfo{person}{Changyue Wang}, \bibinfo{person}{Yueyue Wu}, \bibinfo{person}{Qingyao Ai}, {and} \bibinfo{person}{Yiqun Liu}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \bibinfo{title}{THUIR@COLIEE 2023: Incorporating Structural Knowledge into Pre-trained Language Models for Legal Case Retrieval}.
+\newblock
+\showeprint[arxiv]{2305.06812}~[cs.IR]
+\urldef\tempurl%
+\url{https://arxiv.org/abs/2305.06812}
+\showURL{%
+\tempurl}
 
 
 \end{thebibliography}
