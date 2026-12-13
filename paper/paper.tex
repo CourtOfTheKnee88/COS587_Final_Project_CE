@@ -1,5 +1,7 @@
 \documentclass[sigconf,nonacm]{acmart}
 \usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
 
 % ---------------------------------------------------------------------------
 % OUTLINE NOTES (remove before submission)
@@ -51,8 +53,9 @@ citations redacted, retrieve the cases it notices.
 stage plus reranking.
 (3) H1 (Courtney): queries built from the text around the suppressed citations,
 with paragraph max scoring, beat a whole-document BM25 query.
-(4) H2 (Person B): a neural/LLM reranker helps when fused with BM25 features in
-LightGBM, not on its own.
+(4) H2 (Person B): reranking the BM25 top 100 with a cross-encoder fine-tuned
+on COLIEE pairs beats BM25 alone; compare an off-the-shelf cross-encoder and a
+zero-shot LLM judge (Qwen2.5-3B).
 (5) Headline numbers: best micro-F1 on the 400 test queries vs.\ the BM25
 baseline, and Recall@100 gain from H1.}
 \end{abstract}
@@ -94,9 +97,9 @@ COLIEE provides 2,001 labelled training queries and 400 test queries. This
 gives us a corpus of 7,708 cases and a total of 322,575 paragraphs in
 our index.
 
-The cases themselves are stored as plain-text files, and many contain both an
-English and a French version. Cases are long, containing on average 42
-paragraphs.
+The cases themselves that are stored as plain-text files. For most cases they contain both an
+English and a French translation in a single file. Cases are long, containing on average 42
+paragraphs per file.
 
 \subsubsection{Redacted Information}
 Within each case, citations and references to other cases are replaced with
@@ -123,20 +126,23 @@ only. Section~\ref{sec:method} gives the details.
 
 \textbf{Hypothesis 1.} Prior COLIEE systems, including THUIR, put substantial
 effort into preprocessing the case text before retrieval. A whole case makes a
-long and noisy query: even after preprocessing, a case averages about 2,100
-tokens, most of which say nothing about the cases it cites. The sentences
-around a suppressed citation, by contrast, describe the specific point that the
-cited case supports. We therefore hypothesize that \emph{using the citation
-contexts of a query case as separate BM25 queries, with each candidate's
-scores summed over the contexts, retrieves more noticed cases than using the
-whole case as one query}. A query case has on average 11.3 such contexts. We
-test this by comparing micro F1 at $k = 5$ and Recall@100 on the validation
+long and noisy query, even after preprocessing. A case averages about 2,100
+tokens, since citations are redacted. The sentences around a suppressed citation, 
+describe the specific point that the cited case supports. We therefore hypothesize 
+that \emph{using the citation contexts of a query case as separate BM25 queries, 
+with each candidate's scores summed over the contexts, will retrieve more noticed cases 
+than using the whole case as one query}. A query case has on average 11.3 such contexts. 
+We test this by comparing micro F1 at $k = 5$ and Recall@100 on the validation
 split against the baseline, with and without the year filter.
 
-\plannote{Person B}{\textbf{Hypothesis 2} paragraph: a neural/LLM reranker
-  improves results when its score is fused with BM25 features in LightGBM, but
-  not when it is used alone. 2--4 sentences in the same style as Hypothesis 1:
-  why you expect it, which model, and how it is measured.}
+\plannote{Person B}{\textbf{Hypothesis 2} paragraph, 2--4 sentences in the
+  same style as Hypothesis 1: why a reranker should help (BM25 matches words;
+  a cross-encoder reading a citation context and a candidate paragraph
+  together can match on meaning); the hypothesis (a cross-encoder fine-tuned on
+  COLIEE train pairs, reranking the BM25 top 100, beats BM25 alone on F1@5,
+  while the off-the-shelf MS MARCO model does not); the zero-shot
+  Qwen2.5-3B-Instruct judge as a third comparison; measured on val against the
+  best H1 run with the same significance tests.}
 
 Our contributions are as follows:
 \begin{sloppypar}
@@ -149,8 +155,9 @@ Our contributions are as follows:
   \item A comparison of whole-case and citation-context BM25 queries, with and
     without year filtering, showing that summed citation-context queries raise
     validation F1 at $k=5$ from 0.126 to 0.158 (Hypothesis 1).
-  \item \tbd{Person B: one line on the reranking and LightGBM fusion study
-    (Hypothesis 2) and its main result.}
+  \item \tbd{Person B: one line on the reranking study (pretrained vs.\
+    fine-tuned cross-encoder, zero-shot LLM judge; Hypothesis 2) and its main
+    result.}
   \item An evaluation on the 400 official test queries, with test F1 of
     \tbd{after the single test run}, and an analysis of where each part of the
     system helps.
@@ -158,34 +165,71 @@ Our contributions are as follows:
 \end{sloppypar}
 
 \section{Related Work}
-\plannote{Shared}{About 0.75 column, three short paragraphs; split the citations
-  between both of us.
-\begin{itemize}
-  \item \textbf{COLIEE Task 1 history (Courtney):} overview papers
-    \cite{Goebel2025COLIEE}; how winning systems are built: lexical first
-    stage + reranking; THUIR 2023 (our baseline; add bib entry); ABAI 2026
-    multi-stage GraphRAG system and their cross-validation-to-test gap finding
-    \cite{Cho2026ABAI}.
-  \item \textbf{Lexical retrieval and long documents (Courtney):} BM25
-    (Robertson \& Zaragoza; add bib entry); passage-level / MaxP scoring for
-    long documents (Dai \& Callan 2019, add bib entry); prior use of citation
-    context or ``suppressed'' fragments as queries by COLIEE teams.
-  \item \textbf{Neural and LLM reranking (Person B):} cross-encoders / monoT5 or
-    similar; legal-domain models (e.g.\ LegalBERT, SAILER); LLM rerankers;
-    learning-to-rank fusion with LightGBM / LambdaMART as used by THUIR and
-    others. Add bib entries for each.
-  \item Close with one sentence: what we test that these papers do not isolate.
-\end{itemize}}
+We group prior work into three categories: systems built for COLIEE Task~1,
+lexical retrieval over long documents, and neural and LLM reranking.
+
+\subsection{COLIEE Task 1 Systems}
+The COLIEE overview papers \cite{Goebel2025COLIEE} show that most Task~1
+systems follow the same shape: a cheap first stage that narrows the candidate
+pool, a more expensive model that reorders it, and a rule for how many cases
+to return per query. THUIR's 2023 system \cite{li2023thuircoliee2023incorporatingstructural},
+our baseline, combined lexical scores with a structure-aware pretrained
+model and filtered candidates by year. The winning 2024 system from the same
+group (TQM) \cite{li2024tqm} merged lexical and semantic features with
+learning to rank and added heuristic pre- and post-processing to remove
+irrelevant text. In 2025, UQLegalAI \cite{tang2025uqlegalai} placed second by
+building a graph of cases linked by BM25 similarity and legal charges, ranked
+with a graph neural network over LLM embeddings, again with year filtering.
+The 2026 winner, NOWJ \cite{ngo2026nowj}, filtered candidates by language and
+date, retrieved with 7--8B embedding models, reranked with fine-tuned
+Qwen3 rerankers, and predicted a separate cutoff for each query; ABAI
+\cite{Cho2026ABAI} used a multi-stage GraphRAG pipeline and reported a large
+gap between cross-validation and test scores. Across years, date filtering
+and careful preprocessing recur as cheap but important steps.
+
+\subsection{Lexical Retrieval and Long Documents}
+BM25 \cite{robertson2009bm25} remains a strong first stage for legal case
+retrieval: Rosa et al.\ \cite{rosa2021bm25} found that a tuned BM25 matched
+or beat neural systems on COLIEE, in part because long legal cases strain the
+input limits of neural models. For long documents, scoring a document by its
+best passage (MaxP) rather than as a whole \cite{dai2019deeper} lets a case
+rank highly when a small part of it is relevant, which suits cases that are
+cited for a single point. Query length is the other side of this problem: a
+whole case is a long, noisy query, which is why COLIEE systems shorten or
+summarize the query case before retrieval.
+
+\subsection{Neural and LLM Reranking}
+\plannote{Person B}{One paragraph. Cross-encoders for passage ranking
+  \cite{nogueira2019passage}; MiniLM \cite{wang2020minilm} trained on MS MARCO
+  \cite{bajaj2016msmarco} via Sentence-Transformers \cite{reimers2019sbert}
+  (the model we use); legal-domain models LEGAL-BERT
+  \cite{chalkidis2020legalbert} and SAILER \cite{li2023sailer}; LLMs as
+  zero-shot rerankers \cite{sun2023rankgpt}; COLIEE 2026 fine-tuned LLM
+  rerankers \cite{ngo2026nowj}. All bib entries are already in
+  references.bib.}
+
+These systems change many parts at once, so it is hard to tell which part
+helps. We isolate two: how the BM25 query is formed from the query case
+(Hypothesis~1), and whether a small, cheap reranker adds anything over that
+first stage, with and without fine-tuning on COLIEE (Hypothesis~2).
 
 \section{Methodology}
 \label{sec:method}
 
-\plannote{Shared}{Open with a pipeline figure (Fig.~1, full width,
-  \texttt{figures/pipeline.pdf}): raw case files $\rightarrow$ preprocessing
-  $\rightarrow$ paragraph index $\rightarrow$ BM25 top-100 (\texttt{bm25.run})
-  $\rightarrow$ reranker / LightGBM fusion (\texttt{rerank.run}) $\rightarrow$
-  cut to top $k$ $\rightarrow$ eval. Mark which boxes are H1 and H2. Courtney
-  draws it; Person B checks the reranking half.}
+\begin{figure*}[t]
+  \centering
+  \input{figures/pipeline.tex}
+  \caption{Our pipeline. Preprocessing builds a French-free paragraph index,
+    citation contexts and an estimated year for every case. Hypothesis~1
+    (blue) compares query forms for the BM25 first stage. Hypothesis~2
+    (orange) reranks the BM25 top 100 with a cross-encoder or an LLM judge.
+    Each ranking is cut to the top $k=5$ and scored with micro P/R/F1.}
+  \label{fig:pipeline}
+\end{figure*}
+
+Figure~\ref{fig:pipeline} shows the whole system. Each stage writes a file in
+a fixed format (a JSONL corpus, then TREC run files), so every run is scored
+by the same evaluation script.
 
 \subsection{Preprocessing}
 All documents are passed through the same pipeline. This was done to ensure that
@@ -264,8 +308,8 @@ applied in the following order:
     Paragraphs                & 356999 & 322575 \\
     Mean tokens per case      & 4659.4 & 2121.9 \\
     Mean tokens per paragraph & 100.6 & 50.7 \\
-    Bilingual cases           & 139 & 3981 \\
-    French paragraphs removed & --     & 634 \\
+    Bilingual cases           & 897 & -- \\
+    French paragraphs removed & --     & 34424 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -352,15 +396,25 @@ hypothesis.
 \subsection{H2: Neural/LLM Reranking Fused with BM25}
 \plannote{Person B}{
 \begin{itemize}
-  \item State H2 as one testable sentence.
-  \item Reranker: which model (name, size, checkpoint, citation), input format
-    (query contexts vs.\ candidate paragraphs, truncation length), and whether
-    fine-tuned on train pairs (negatives sampled from the BM25 top-100).
-  \item LightGBM fusion: features (BM25 full / contexts\_sum / contexts\_max
-    scores and ranks, reranker score, year gap, case lengths, number of
-    contexts), objective (LambdaRank or binary), key hyperparameters, trained on
-    train queries only.
-  \item Output: \texttt{rerank.run}. Note compute used (GPU, time per query).
+  \item State H2 as one testable sentence (fine-tuned cross-encoder beats the
+    best BM25 run on F1@5; the off-the-shelf one does not).
+  \item Candidates: which BM25 run is reranked (contexts\_sum + year, top
+    100?); rerankers only reorder, so Recall@100 is unchanged.
+  \item Cross-encoder: \texttt{cross-encoder/ms-marco-MiniLM-L-6-v2}
+    \cite{wang2020minilm,bajaj2016msmarco,reimers2019sbert}, 512-token
+    inputs; case score = max over (citation context, candidate paragraph)
+    pairs (give the equation); full-text fallback when no contexts.
+  \item Fine-tuning: train queries only; per context, noticed cases as
+    positives and 4 BM25 hard negatives; each example uses the candidate's
+    best BM25 paragraph; 1 epoch, batch 16, lr $2\times10^{-5}$, 10\% warm-up,
+    fixed seed.
+  \item LLM judge: Qwen2.5-3B-Instruct \cite{qwen2025qwen25}, zero-shot
+    YES/NO prompt \cite{sun2023rankgpt}; query = joined contexts (1,024
+    tokens), candidate = paragraphs (2,048 tokens); greedy, 8 new tokens;
+    judges top 20 only; YES before NO, ties by BM25 rank; cached; logs tokens
+    and time.
+  \item Output: one TREC run per reranker, cut to $k=5$. Compute (GPU, time
+    per query).
 \end{itemize}}
 
 \subsection{Choosing the Cutoff $k$}
@@ -417,7 +471,7 @@ difference significant when $p < 0.05$.
     \midrule
     \multicolumn{5}{l}{\emph{With Year Filter}} \\
     Full & 0.1157 & 0.1383 & 0.1260 & 0.5498 \\
-    Context\_sum & 0.1446 & 0.1729 & 0.1575 & 0.5575 \\
+    Context\_sum & \textbf{0.1446} & \textbf{0.1729} & \textbf{0.1575} & \textbf{0.5575} \\
     Context\_max & 0.1282 & 0.1532 & 0.1396 & 0.4651 \\
     \bottomrule
   \end{tabular}
@@ -480,12 +534,16 @@ candidates that are too recent to be cited.
 \subsection{H2 Results}
 \plannote{Person B}{
 \begin{itemize}
-  \item \textbf{Table 3 (val):} rows = best BM25 (from H1), reranker alone,
-    LightGBM with BM25 features only, LightGBM with BM25 + reranker. Columns =
-    P@$k$, R@$k$, F1@$k$.
-  \item Feature importance plot or short list from LightGBM (Figure 4,
-    optional).
-  \item 2--3 sentences: is H2 supported (fusion helps, reranker alone does not)?
+  \item \textbf{Table 3 (val, 401 queries):} rows = best BM25 (contexts\_sum +
+    year, from H1), pretrained cross-encoder, fine-tuned cross-encoder, LLM
+    judge (top 20). Columns = P@5, R@5, F1@5, plus time per query.
+  \item Significance of each reranker vs.\ BM25 on F1@5:
+    \texttt{scripts/eval.py --run RERANK.run --queries val --compare
+    runs/bm25\_contexts\_sum\_year\_val.run} (randomization + paired $t$).
+  \item LLM judge: share of YES answers and of invalid responses (from the stats
+    file).
+  \item 2--3 sentences: is H2 supported (fine-tuned helps, off-the-shelf does
+    not)?
 \end{itemize}}
 
 \subsection{Final Test Results}
@@ -503,8 +561,10 @@ end, after all choices are frozen.}
     few or no suppressed markers); effect of French removal and the year rule
     (the 322 remaining ``cited after query'' pairs as a known error source);
     1--2 example queries.
-  \item \textbf{Person B:} error analysis of the reranker: truncation of long
-    cases, cases where it promotes wrong candidates; cost vs.\ gain.
+  \item \textbf{Person B:} error analysis of the rerankers: 512-token
+    truncation and best-paragraph training pairs; the LLM judge seeing only
+    the first 2,048 tokens of a candidate; cases where they promote wrong
+    candidates; cost vs.\ gain.
   \item \textbf{Shared:} val vs.\ test gap (compare with ABAI's
     cross-validation-to-test gap \cite{Cho2026ABAI}); limitations (one split,
     simplified THUIR, compute limits).
@@ -513,8 +573,8 @@ end, after all choices are frozen.}
 \section{Conclusion}
 \plannote{Shared}{One paragraph: restate H1 and H2 and whether each held, with
   the headline test F1 and Recall@100 numbers; one or two lines of future work
-  (e.g.\ better year extraction, training the reranker on citation contexts,
-  more queries for LightGBM).}
+  (e.g.\ better year extraction, a legal-domain or larger reranker,
+  fusing reranker and BM25 scores, a per-query cutoff).}
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{references}

@@ -12,44 +12,52 @@ Reallocated glb_str_ptr (elt_size=4) to 20 items from 10.
 Reallocated global_strs (elt_size=200001) to 20 items from 10.
 Reallocated glb_str_end (elt_size=4) to 20 items from 10.
 Reallocated singl_function (elt_size=4) to 100 items from 50.
-You've used 4 entries,
+Warning--empty address in chalkidis2020legalbert
+Warning--empty address in dai2019deeper
+Warning--empty address in li2023sailer
+Warning--empty address in reimers2019sbert
+Warning--empty address in sun2023rankgpt
+Warning--empty publisher in wang2020minilm
+Warning--empty address in wang2020minilm
+You've used 18 entries,
             6273 wiz_defined-function locations,
-            1552 strings with 19458 characters,
-and the built_in function-call counts, 4107 in all, are:
-= -- 435
-> -- 174
+            1638 strings with 23114 characters,
+and the built_in function-call counts, 20521 in all, are:
+= -- 2252
+> -- 889
 < -- 0
-+ -- 60
-- -- 58
-* -- 338
-:= -- 446
-add.period$ -- 19
-call.type$ -- 4
-change.case$ -- 36
-chr.to.int$ -- 4
-cite$ -- 4
-duplicate$ -- 335
-empty$ -- 239
-format.name$ -- 70
-if$ -- 884
-int.to.chr$ -- 2
++ -- 312
+- -- 313
+* -- 1679
+:= -- 2169
+add.period$ -- 82
+call.type$ -- 18
+change.case$ -- 172
+chr.to.int$ -- 17
+cite$ -- 25
+duplicate$ -- 1708
+empty$ -- 1208
+format.name$ -- 376
+if$ -- 4612
+int.to.chr$ -- 3
 int.to.str$ -- 1
-missing$ -- 5
-newline$ -- 79
-num.names$ -- 28
-pop$ -- 118
+missing$ -- 39
+newline$ -- 219
+num.names$ -- 125
+pop$ -- 658
 preamble$ -- 1
-purify$ -- 66
+purify$ -- 305
 quote$ -- 0
-skip$ -- 136
+skip$ -- 689
 stack$ -- 0
-substring$ -- 279
-swap$ -- 27
+substring$ -- 1450
+swap$ -- 162
 text.length$ -- 0
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 120
-warning$ -- 0
-while$ -- 19
+type$ -- 520
+warning$ -- 7
+while$ -- 102
 width$ -- 0
-write$ -- 120
+write$ -- 408
+(There were 7 warnings)
