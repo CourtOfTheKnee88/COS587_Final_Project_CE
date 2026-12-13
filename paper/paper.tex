@@ -117,12 +117,13 @@ combined a lexical first stage with a learned reranker and filtered candidates
 by year. We re-implement a simplified version of this pipeline ourselves rather
 than running their code, and use it to test two hypotheses.
 
-\textbf{Baseline.} Our baseline follows THUIR's first stage. The full text of
+\textbf{Baseline.} Our baseline is a simplified version of THUIR's lexical
+first stage. The full text of
 the query case is issued as a single BM25 query against an index of
 paragraphs, and each candidate case is scored by its best-matching paragraph
 (paragraph max scoring). BM25 parameters ($k_1 = 1.5$, $b = 0.75$) and the
 number of cases returned per query ($k = 5$) are tuned on the training split
-only. Section~\ref{sec:method} gives the details.
+only. Section~\ref{sec:baseline} gives the details.
 
 \textbf{Hypothesis 1.} Prior COLIEE systems, including THUIR, put substantial
 effort into preprocessing the case text before retrieval. A whole case makes a
@@ -195,7 +196,11 @@ input limits of neural models. For long documents, scoring a document by its
 best passage (MaxP) rather than as a whole \cite{dai2019deeper} lets a case
 rank highly when a small part of it is relevant, which suits cases that are
 cited for a single point. Query length is the other side of this problem: a
-whole case is a long, noisy query, which is why COLIEE systems shorten or
+whole case is a long, noisy query. THUIR
+\cite{li2023thuircoliee2023incorporatingstructural} already reduced each query
+case to the sentences that contain a suppressed citation; we extend this with a
+one-sentence window and score each context separately. More generally, COLIEE
+systems shorten or
 summarize the query case before retrieval.
 
 \subsection{Neural and LLM Reranking}
@@ -342,14 +347,45 @@ French half of each bilingual case. The mean number of tokens per paragraph
 decreases for the same reasons.
 
 \subsection{Baseline}
-Our baseline version of the BM25 model took the whole query case and applied it
-over paragraphs with max scoring. For our BM25 model we used $k_1 = 1.5$ and
-$b = 0.75$. 
+\label{sec:baseline}
+Our baseline is a simplified version of the lexical first stage of THUIR's
+COLIEE 2023 system \cite{li2023thuircoliee2023incorporatingstructural}. The
+whole query case, after the preprocessing above, is issued as a single BM25
+query against the paragraph index, and each candidate case is scored by its
+best-matching paragraph (paragraph max scoring, Section~\ref{sec:maxp}). The
+query case is removed from its own ranking, and the top 100 cases are kept.
+We run the baseline both without and with the year filter; these are the two
+``Full'' rows of Table~\ref{tab:h1}.
 
-\plannote{Courtney}{Say how $k_1$ and $b$ were tuned on train (grid values;
-  tuned on contexts\_sum with the year filter and reused for every row). Say
-  what we kept and dropped from THUIR and why. This is the ``Full'' row in
-  Table~\ref{tab:h1}.}
+\textbf{Parameter tuning.} We tuned $k_1$ and $b$ by grid search on the 1,600
+train queries only, over $k_1 \in \{0.6, 0.9, 1.2, 1.5\}$ and
+$b \in \{0.3, 0.5, 0.75\}$, and chose the pair with the highest Recall@100.
+The search was run with the contexts\_sum query form and the year filter, and
+the chosen values, $k_1 = 1.5$ and $b = 0.75$, were then used for every run in
+Table~\ref{tab:h1}, so that the query forms differ only in how the query is
+built. Because the values were tuned on contexts\_sum, they may slightly favour
+that query form over Full. The best $k_1$ is also the largest value in our
+grid, so a wider search might do slightly better; THUIR, for comparison,
+found the default parameters performed poorly and used $k_1 = 3.0$ and
+$b = 1.0$.
+
+\textbf{What we kept from THUIR.} We kept French removal with
+\texttt{langdetect}, removal of the suppression markers before indexing, a BM25
+first stage that passes on the top 100 candidates, filtering candidates by
+date, and removing the query case from its own results. Like THUIR's
+validation setup, we evaluate the top five cases per query.
+
+\textbf{What we changed or dropped.} THUIR removes every candidate dated after
+the query; we allow a one-year margin because our dates are estimates. THUIR
+reduces each query to the sentences that contain a suppressed citation; our
+baseline keeps the whole case so that Hypothesis~1 can measure what the
+citation contexts add. We index paragraphs and score with MaxP rather than
+indexing whole cases. We dropped the extraction of each case's summary
+section, the TF-IDF and query-likelihood models, the SAILER pretrained model,
+LightGBM learning to rank over these features, and the dynamic score cutoff.
+These parts need pretraining compute and a larger feature set, and leaving
+them out keeps the system small enough to isolate the effect of the query
+form. Hypothesis~2 tests a neural reranker separately.
 
 \subsection{H1: Citation-Context Queries and Paragraph Max Scoring}
 \subsubsection{Hypothesis} A query built solely from the passages around
@@ -370,7 +406,7 @@ different query forms.
 \end{itemize}
 A query case with no citation contexts falls back to the Full query.
 
-\subsubsection{Paragraph Max Scoring} We calculate our paragraph max scoring
+\subsubsection{Paragraph Max Scoring}\label{sec:maxp} We calculate our paragraph max scoring
 by indexing our paragraphs, then judge a candidate's case score by the max of
 the paragraph scores:
 \begin{equation}

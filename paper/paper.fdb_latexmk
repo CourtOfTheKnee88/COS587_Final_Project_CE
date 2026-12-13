@@ -1,14 +1,14 @@
 # Fdb version 4
-["bibtex paper"] 1797190722.6417 "paper.aux" "paper.bbl" "paper" 1797196814.50863 0
-  "./references.bib" 1797190318.45686 8230 6cb5ae95af0d0f09f7099aca9ca7236a ""
+["bibtex paper"] 1797200517.92754 "paper.aux" "paper.bbl" "paper" 1797200519.12477 0
+  "./references.bib" 1797197267.04579 8230 6cb5ae95af0d0f09f7099aca9ca7236a ""
   "/usr/local/texlive/2026/texmf-dist/bibtex/bst/acmart/ACM-Reference-Format.bst" 1748720794 93560 12e0ced1522ea2bfa9b2fb12855c7e9e ""
-  "paper.aux" 1797196814.21672 10239 cda4c6c5ab1e632cf4ddfd42b7c18470 "pdflatex"
+  "paper.aux" 1797200518.8135 10491 4247eeb375493bd2006af0af27ee0602 "pdflatex"
   (generated)
   "paper.bbl"
   "paper.blg"
   (rewritten before read)
-["pdflatex"] 1797196813.32355 "/Users/courtneyjackson/Documents/GitHub/COS587_Final_Project_CE/paper/paper.tex" "paper.pdf" "paper" 1797196814.50875 0
-  "/Users/courtneyjackson/Documents/GitHub/COS587_Final_Project_CE/paper/paper.tex" 1797196813.11287 29594 1b3c834085f7b37996795c135054db6b ""
+["pdflatex"] 1797200518.01619 "/Users/courtneyjackson/Documents/GitHub/COS587_Final_Project_CE/paper/paper.tex" "paper.pdf" "paper" 1797200519.12495 0
+  "/Users/courtneyjackson/Documents/GitHub/COS587_Final_Project_CE/paper/paper.tex" 1797200516.46651 31948 5f7ea42dbc2cb6f4ecfe9b9c19fe99e2 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/inconsolata/i4-t1-4.enc" 1558214095 7693 0f2dce6d313c82989ec3a67fc24df2a0 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/libertine/lbtn_25tcsq.enc" 1490131464 2921 8ca0eb0831f9bc5da080d3697cfe67bf ""
   "/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/libertine/lbtn_76gpa5.enc" 1490131464 2933 9ad527ce78d7c5fa0a642dead095f172 ""
@@ -281,13 +281,13 @@
   "/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1790705670 5573038 b99aad5e4898a9034e953632f940512b ""
   "/usr/local/texlive/2026/texmf-var/web2c/pdftex/pdflatex.fmt" 1774209607 3636776 dc5fa9b6b1453b9d196cd42edf876004 ""
   "/usr/local/texlive/2026/texmf.cnf" 1774209515 577 648cd9f92f9c0eac486f4c71c85cfbbe ""
-  "figures/f1_vs_k.pdf" 1797189543.19611 15007 ebc899ed7d5c5b31a6c9fe204930e047 ""
-  "figures/pipeline.tex" 1797190318.86615 2301 43e6813924b04ee4abb37e25e83ef2fa ""
-  "figures/recall_at_n.pdf" 1797189543.19638 16662 30e9a19850be2f562efb8726e769695c ""
-  "paper.aux" 1797196814.21672 10239 cda4c6c5ab1e632cf4ddfd42b7c18470 "pdflatex"
-  "paper.bbl" 1797190722.74655 12662 f0e2da82702f4a6906807094e027e9eb "bibtex paper"
-  "paper.out" 1797196814.21743 3764 4ea3b30185990874c018c9f6a48ce734 "pdflatex"
-  "paper.tex" 1797196813.11287 29594 1b3c834085f7b37996795c135054db6b ""
+  "figures/f1_vs_k.pdf" 1797197267.0413 15007 ebc899ed7d5c5b31a6c9fe204930e047 ""
+  "figures/pipeline.tex" 1797197267.04148 2301 43e6813924b04ee4abb37e25e83ef2fa ""
+  "figures/recall_at_n.pdf" 1797197267.04166 16662 30e9a19850be2f562efb8726e769695c ""
+  "paper.aux" 1797200518.8135 10491 4247eeb375493bd2006af0af27ee0602 "pdflatex"
+  "paper.bbl" 1797200518.01353 12662 f0e2da82702f4a6906807094e027e9eb "bibtex paper"
+  "paper.out" 1797200518.81434 3764 4ea3b30185990874c018c9f6a48ce734 "pdflatex"
+  "paper.tex" 1797200516.46651 31948 5f7ea42dbc2cb6f4ecfe9b9c19fe99e2 ""
   (generated)
   "paper.aux"
   "paper.log"
