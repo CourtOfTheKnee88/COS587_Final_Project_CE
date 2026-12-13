@@ -1,9 +1,33 @@
 \documentclass[sigconf,nonacm]{acmart}
 \usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+
+% ---------------------------------------------------------------------------
+% OUTLINE NOTES (remove before submission)
+% \plannote{Owner}{what goes here} prints a shaded box in the PDF.
+% Owners: Courtney = Person A, Person B, Shared = both.
+% To hide every box at once, change \showoutlinetrue to \showoutlinefalse.
+% ---------------------------------------------------------------------------
+\newif\ifshowoutline
+\showoutlinetrue
+\definecolor{outlinebg}{RGB}{255,248,220}
+\definecolor{outlinefg}{RGB}{150,110,0}
+\newcommand{\plannote}[2]{%
+  \ifshowoutline
+  \par\smallskip\noindent
+  \fcolorbox{outlinefg}{outlinebg}{%
+    \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+    \footnotesize\raggedright\textbf{[#1]}\enspace #2
+    \end{minipage}}%
+  \par\smallskip
+  \fi}
+% \tbd{what} marks a number still to fill in; it prints in red.
+\newcommand{\tbd}[1]{\textcolor{red}{\textbf{[TBD: #1]}}}
 
 \begin{document}
 
-\title{COS 487 / 587 Final Project}
+\title{COLIEE Legal Case Law Review Task 1}
 
 \author{Esther Greene}
 \affiliation{%
@@ -22,39 +46,571 @@
 \email{courtney.jackson@maine.edu}
 
 \begin{abstract}
-
+\plannote{Shared, write last}{150--200 words, 5 sentences:
+(1) COLIEE 2026 Task 1: given a Federal Court of Canada query case with its
+citations redacted, retrieve the cases it notices.
+(2) Baseline: a two-stage system modeled on THUIR (COLIEE 2023), BM25 first
+stage plus reranking.
+(3) H1 (Courtney): queries built from the text around the suppressed citations,
+with paragraph max scoring, beat a whole-document BM25 query.
+(4) H2 (Person B): reranking the BM25 top 100 with a cross-encoder fine-tuned
+on COLIEE pairs beats BM25 alone; compare an off-the-shelf cross-encoder and a
+zero-shot LLM judge (Qwen2.5-3B).
+(5) Headline numbers: best micro-F1 on the 400 test queries vs.\ the BM25
+baseline, and Recall@100 gain from H1.}
 \end{abstract}
 
-\keywords{information retrieval, legal document
-retrieval, COLIEE}
+\keywords{information retrieval, legal document retrieval, COLIEE}
 
 \maketitle
 
 \section{Introduction}
-\cite{hearst2009search}
+
+\subsection{Problem}
+We are tasked with building an information retrieval model that satisfies the
+task given by COLIEE Task 1. The goal of the COLIEE task is to create a reliable
+and effective legal document retrieval system. Task 1 asks participants to
+search a set of Federal Court of Canada cases for those that would support an
+unseen case. We are tasked with returning the noticed cases for a given query
+case. COLIEE defines a case as noticed if it is referenced by the query case.
+
+In more formal terms, given a query case $q$ and a candidate pool $D$, the
+system must return the set of noticed cases for each query. A run is scored by
+micro-averaged precision ($P$), recall ($R$), and their harmonic mean ($F_1$),
+computed over all queries \cite{Goebel2025COLIEE}:
+\begin{align}
+  P &= \frac{\text{\# correctly retrieved cases for all queries}}
+            {\text{\# retrieved cases for all queries}} \\
+  R &= \frac{\text{\# correctly retrieved cases for all queries}}
+            {\text{\# relevant cases for all queries}} \\
+  F_1 &= \frac{2 \times P \times R}{P + R}
+\end{align}
+
+\subsection{About the Dataset}
+\subsubsection{How the Data Is Formatted}
+The COLIEE dataset corpus is a set of plain-text case files. A JSON file holds the
+labels, whose keys are the query cases, each mapped to a list of its noticed cases. 
+The training file has every list filled in, whereas the test file has the lists removed. 
+The training set has an average of 4.12 noticed cases per query.
+
+COLIEE provides 2,001 labelled training queries and 400 test queries. This
+gives us a corpus of 7,708 cases and a total of 322,575 paragraphs in
+our index.
+
+The cases themselves that are stored as plain-text files. For most cases they contain both an
+English and a French translation in a single file. Cases are long, containing on average 42
+paragraphs per file.
+
+\subsubsection{Redacted Information}
+Within each case, citations and references to other cases are replaced with
+\texttt{FRAGMENT\_SUPPRESSED} (and \texttt{CITATION}, \texttt{REFERENCE}, and
+\texttt{DATE} variants). Citations are removed from the dataset so that the task
+measures how accurately a system can find decision-supporting cases for a given
+case.
+
+\subsection{Our Approach}
+We based our approach on systems submitted to previous COLIEE legal case
+tasks: we looked for what worked best for other teams and how we could improve
+on it. We chose the THUIR system from COLIEE 2023
+\cite{li2023thuircoliee2023incorporatingstructural} as our baseline. THUIR
+combined a lexical first stage with a learned reranker and filtered candidates
+by year. We re-implement a simplified version of this pipeline ourselves rather
+than running their code, and use it to test two hypotheses.
+
+\textbf{Baseline.} Our baseline is a simplified version of THUIR's lexical
+first stage. The full text of
+the query case is issued as a single BM25 query against an index of
+paragraphs, and each candidate case is scored by its best-matching paragraph
+(paragraph max scoring). BM25 parameters ($k_1 = 1.5$, $b = 0.75$) and the
+number of cases returned per query ($k = 5$) are tuned on the training split
+only. Section~\ref{sec:baseline} gives the details.
+
+\textbf{Hypothesis 1.} Prior COLIEE systems, including THUIR, put substantial
+effort into preprocessing the case text before retrieval. A whole case makes a
+long and noisy query, even after preprocessing. A case averages about 2,100
+tokens, since citations are redacted. The sentences around a suppressed citation, 
+describe the specific point that the cited case supports. We therefore hypothesize 
+that \emph{using the citation contexts of a query case as separate BM25 queries, 
+with each candidate's scores summed over the contexts, will retrieve more noticed cases 
+than using the whole case as one query}. A query case has on average 11.3 such contexts. 
+We test this by comparing micro F1 at $k = 5$ and Recall@100 on the validation
+split against the baseline, with and without the year filter.
+
+\plannote{Person B}{\textbf{Hypothesis 2} paragraph, 2--4 sentences in the
+  same style as Hypothesis 1: why a reranker should help (BM25 matches words;
+  a cross-encoder reading a citation context and a candidate paragraph
+  together can match on meaning); the hypothesis (a cross-encoder fine-tuned on
+  COLIEE train pairs, reranking the BM25 top 100, beats BM25 alone on F1@5,
+  while the off-the-shelf MS MARCO model does not); the zero-shot
+  Qwen2.5-3B-Instruct judge as a third comparison; measured on val against the
+  best H1 run with the same significance tests.}
+
+Our contributions are as follows:
+\begin{sloppypar}
+\begin{itemize}
+  \item A preprocessing pipeline for COLIEE 2026 Task 1 that removes French
+    text at the sentence level (34,424 paragraphs dropped), extracts citation
+    contexts around suppressed citations, and estimates each case's year,
+    reducing the labelled pairs whose cited case appears newer than the query
+    from 1,665 to 322 of 8,251.
+  \item A comparison of whole-case and citation-context BM25 queries, with and
+    without year filtering, showing that summed citation-context queries raise
+    validation F1 at $k=5$ from 0.126 to 0.158 (Hypothesis 1).
+  \item \tbd{Person B: one line on the reranking study (pretrained vs.\
+    fine-tuned cross-encoder, zero-shot LLM judge; Hypothesis 2) and its main
+    result.}
+  \item An evaluation on the 400 official test queries, with test F1 of
+    \tbd{after the single test run}, and an analysis of where each part of the
+    system helps.
+\end{itemize}
+\end{sloppypar}
 
 \section{Related Work}
+We group prior work into three categories: systems built for COLIEE Task~1,
+lexical retrieval over long documents, and neural and LLM reranking.
+
+\subsection{COLIEE Task 1 Systems}
+The COLIEE overview papers \cite{Goebel2025COLIEE} show that most Task~1
+systems follow the same shape: a cheap first stage that narrows the candidate
+pool, a more expensive model that reorders it, and a rule for how many cases
+to return per query. THUIR's 2023 system \cite{li2023thuircoliee2023incorporatingstructural},
+our baseline, combined lexical scores with a structure-aware pretrained
+model and filtered candidates by year. The winning 2024 system from the same
+group (TQM) \cite{li2024tqm} merged lexical and semantic features with
+learning to rank and added heuristic pre- and post-processing to remove
+irrelevant text. In 2025, UQLegalAI \cite{tang2025uqlegalai} placed second by
+building a graph of cases linked by BM25 similarity and legal charges, ranked
+with a graph neural network over LLM embeddings, again with year filtering.
+The 2026 winner, NOWJ \cite{ngo2026nowj}, filtered candidates by language and
+date, retrieved with 7--8B embedding models, reranked with fine-tuned
+Qwen3 rerankers, and predicted a separate cutoff for each query; ABAI
+\cite{Cho2026ABAI} used a multi-stage GraphRAG pipeline and reported a large
+gap between cross-validation and test scores. Across years, date filtering
+and careful preprocessing recur as cheap but important steps.
+
+\subsection{Lexical Retrieval and Long Documents}
+BM25 \cite{robertson2009bm25} remains a strong first stage for legal case
+retrieval: Rosa et al.\ \cite{rosa2021bm25} found that a tuned BM25 matched
+or beat neural systems on COLIEE, in part because long legal cases strain the
+input limits of neural models. For long documents, scoring a document by its
+best passage (MaxP) rather than as a whole \cite{dai2019deeper} lets a case
+rank highly when a small part of it is relevant, which suits cases that are
+cited for a single point. Query length is the other side of this problem: a
+whole case is a long, noisy query. THUIR
+\cite{li2023thuircoliee2023incorporatingstructural} already reduced each query
+case to the sentences that contain a suppressed citation; we extend this with a
+one-sentence window and score each context separately. More generally, COLIEE
+systems shorten or
+summarize the query case before retrieval.
+
+\subsection{Neural and LLM Reranking}
+\plannote{Person B}{One paragraph. Cross-encoders for passage ranking
+  \cite{nogueira2019passage}; MiniLM \cite{wang2020minilm} trained on MS MARCO
+  \cite{bajaj2016msmarco} via Sentence-Transformers \cite{reimers2019sbert}
+  (the model we use); legal-domain models LEGAL-BERT
+  \cite{chalkidis2020legalbert} and SAILER \cite{li2023sailer}; LLMs as
+  zero-shot rerankers \cite{sun2023rankgpt}; COLIEE 2026 fine-tuned LLM
+  rerankers \cite{ngo2026nowj}. All bib entries are already in
+  references.bib.}
+
+These systems change many parts at once, so it is hard to tell which part
+helps. We isolate two: how the BM25 query is formed from the query case
+(Hypothesis~1), and whether a small, cheap reranker adds anything over that
+first stage, with and without fine-tuning on COLIEE (Hypothesis~2).
 
 \section{Methodology}
 \label{sec:method}
 
+\begin{figure*}[t]
+  \centering
+  \input{figures/pipeline.tex}
+  \caption{Our pipeline. Preprocessing builds a French-free paragraph index,
+    citation contexts and an estimated year for every case. Hypothesis~1
+    (blue) compares query forms for the BM25 first stage. Hypothesis~2
+    (orange) reranks the BM25 top 100 with a cross-encoder or an LLM judge.
+    Each ranking is cut to the top $k=5$ and scored with micro P/R/F1.}
+  \label{fig:pipeline}
+\end{figure*}
+
+Figure~\ref{fig:pipeline} shows the whole system. Each stage writes a file in
+a fixed format (a JSONL corpus, then TREC run files), so every run is scored
+by the same evaluation script.
+
 \subsection{Preprocessing}
-All documents are passed through the same pipeline. This was done to ensure that there is uniformity among the data and to help with indexing. The steps were applied in the following order:
+All documents are passed through the same pipeline. This was done to ensure that
+there is uniformity among the data and to help with indexing. The steps were
+applied in the following order:
 
+\begin{sloppypar}
 \begin{enumerate}
-  \item \textbf{Text cleaning.} Each document was removed of extra whitespace in order to help separate it into paragraphs. 
-  \item \textbf{Paragraph Separtion.} Each case is separated by paragraphs ensuring to skip empty paragraphs. It returns a number to identify each paragraph as well as the paragraph itself. 
-  \item \textbf{Date Extraction.} Each case gets a year extracted from it to help with future model implementation.
- \item \textbf{Tokenization and Filtering.}
+  \item \textbf{Text cleaning.} Extra whitespace was removed from each document
+    to help separate it into paragraphs.
+  \item \textbf{Paragraph separation.} Each case is split into paragraphs,
+    skipping empty ones. It returns a number to identify each
+    paragraph as well as the paragraph itself.
+  \item \textbf{Date extraction.} We extracted each case's date from its header
+    section, which we found in about 2,952 files. Where no header date was
+    found, we took the latest year mentioned anywhere in the case. We found 
+    that before applying this rule, 1,665 labelled pairs had the cited case
+    dated after the query. After this rule only 322 of the 8,251 labelled pairs
+    had dates after the query. At retrieval time we use the year as a filter:
+    candidates dated more than one year after the query case are removed, with
+    the one-year margin allowing for errors in the estimated dates.
+  \item \textbf{French removal.} We found that 897 of the training cases were
+    bilingual. In cases containing both English and French, paragraph numbers
+    restart at 1, which gave those cases duplicate paragraph ids. We split
+    each paragraph into sentences and used the \texttt{langdetect} package
+    \cite{danilak2021langdetect} to detect whether each sentence was in French.
+    Sentences too short to judge take the language of the nearest sentence
+    that was decided, since the French half of a bilingual case is one
+    contiguous block. French sentences were dropped, along with any paragraph
+    left empty, which reduced the collection by 34,424 paragraphs. Cases that
+    were only in French were kept, and we made each remaining paragraph id
+    unique.
+  \item \textbf{Citation markers.} Suppressed citations appear as markers such
+    as \texttt{FRAGMENT\_SUPPRESSED}, \texttt{CITATION\_SUPPRESSED},
+    \texttt{REFERENCE\_SUPPRESSED}, and \texttt{DATE\_SUPPRESSED}, sometimes
+    wrapped in angle brackets or glued together (e.g.\
+    \texttt{CITATION\_SUPPRESSED}\allowbreak\texttt{FRAGMENT\_SUPPRESSED}). One regular expression
+    matches all of these forms. The markers are kept long enough to locate the
+    citation contexts (step 6) and are then removed from the indexed text, so
+    that they are not tokenized. \texttt{DATE\_SUPPRESSED} hides a date rather
+    than a cited case, so it is removed but does not start a context. A query
+    case contains on average 22.0 citation markers (median 16) in the raw
+    text, not counting \texttt{DATE\_SUPPRESSED} and including both halves of
+    bilingual cases.
+  \item \textbf{Citation-context extraction.} For each citation marker we keep
+    the sentence that contains it plus one sentence before and one after.
+    Sentences are split with a rule-based splitter that ignores the periods in
+    common legal abbreviations (e.g.\ \emph{v.}, \emph{para.}, \emph{S.C.},
+    \emph{F.C.}). Overlapping windows within a paragraph are merged so that no
+    sentence is used twice, the markers are removed, and contexts shorter than
+    five words are dropped. Contexts are taken from the French-free text. Each
+    query case has a mean of 11.3 and a median of 9 contexts, and only 2 of the
+    2,001 labelled query cases have none; those fall back to the full case
+    text as the query. Figure~\ref{fig:context} shows an example.
+  \item \textbf{Tokenization and filtering.} We tokenized each paragraph by
+    lowercasing, splitting on underscores, and removing NLTK English stopwords.
+    We chose not to perform any stemming.
 \end{enumerate}
+\end{sloppypar}
 
+\begin{table}[t]
+  \centering
+  \caption{Statistics of the COLIEE 2026 Task~1 training collection before and
+  after preprocessing. \emph{Before} counts the raw case files, split on their
+  \texttt{[n]} paragraph markers, with whitespace tokens. \emph{After} counts the
+  processed corpus with French sentences and suppression markers removed,
+  tokenized with our pipeline (lowercased, stopwords removed).
+  A case is bilingual if it contains a French translation.}
+  \label{tab:collection}
+  \small
+  \begin{tabular}{lrr}
+    \toprule
+    & Before & After \\
+    \midrule
+    Cases                     & 7708 & 7708 \\
+    Paragraphs                & 356999 & 322575 \\
+    Mean tokens per case      & 4659.4 & 2121.9 \\
+    Mean tokens per paragraph & 100.6 & 50.7 \\
+    Bilingual cases           & 897 & -- \\
+    French paragraphs removed & --     & 34424 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
+\begin{figure}[t]
+  \small
+  \fbox{\parbox{\dimexpr\columnwidth-2\fboxsep-2\fboxrule\relax}{
+  \textbf{Raw text} (case 000430, paragraph 17): According to the case law, a
+  panel need not comment on each of the documents filed if, in light of the
+  evidence, the logic of the decision is expressed through the reasons
+  presented (see \texttt{<FRAGMENT\_SUPPRESSED>} (T.D.), per Rouleau J., at
+  paragraph 13). However, an outright dismissal on the ground of
+  non-credibility warrants additional explanation. \ldots
+
+  \medskip
+  \textbf{Extracted context:} According to the case law, a panel need not
+  comment on each of the documents filed if, in light of the evidence, the
+  logic of the decision is expressed through the reasons presented (see
+  (T.D.), per Rouleau J., at paragraph 13). However, an outright dismissal on
+  the ground of non-credibility warrants additional explanation.}}
+  \caption{A citation context. The marker sentence is the first sentence of
+    the paragraph, so the window holds it and the sentence after it.}
+  \label{fig:context}
+\end{figure}
+
+Table~\ref{tab:collection} summarizes the collection before and after
+preprocessing. The mean number of tokens per case is roughly cut in half. This
+is expected, since we remove the NLTK stopwords and citation markers, and the
+French half of each bilingual case. The mean number of tokens per paragraph
+decreases for the same reasons.
+
+\subsection{Baseline}
+\label{sec:baseline}
+Our baseline is a simplified version of the lexical first stage of THUIR's
+COLIEE 2023 system \cite{li2023thuircoliee2023incorporatingstructural}. The
+whole query case, after the preprocessing above, is issued as a single BM25
+query against the paragraph index, and each candidate case is scored by its
+best-matching paragraph (paragraph max scoring, Section~\ref{sec:maxp}). The
+query case is removed from its own ranking, and the top 100 cases are kept.
+We run the baseline both without and with the year filter; these are the two
+``Full'' rows of Table~\ref{tab:h1}.
+
+\textbf{Parameter tuning.} We tuned $k_1$ and $b$ by grid search on the 1,600
+train queries only, over $k_1 \in \{0.6, 0.9, 1.2, 1.5\}$ and
+$b \in \{0.3, 0.5, 0.75\}$, and chose the pair with the highest Recall@100.
+The search was run with the contexts\_sum query form and the year filter, and
+the chosen values, $k_1 = 1.5$ and $b = 0.75$, were then used for every run in
+Table~\ref{tab:h1}, so that the query forms differ only in how the query is
+built. Because the values were tuned on contexts\_sum, they may slightly favour
+that query form over Full. The best $k_1$ is also the largest value in our
+grid, so a wider search might do slightly better; THUIR, for comparison,
+found the default parameters performed poorly and used $k_1 = 3.0$ and
+$b = 1.0$.
+
+\textbf{What we kept from THUIR.} We kept French removal with
+\texttt{langdetect}, removal of the suppression markers before indexing, a BM25
+first stage that passes on the top 100 candidates, filtering candidates by
+date, and removing the query case from its own results. Like THUIR's
+validation setup, we evaluate the top five cases per query.
+
+\textbf{What we changed or dropped.} THUIR removes every candidate dated after
+the query; we allow a one-year margin because our dates are estimates. THUIR
+reduces each query to the sentences that contain a suppressed citation; our
+baseline keeps the whole case so that Hypothesis~1 can measure what the
+citation contexts add. We index paragraphs and score with MaxP rather than
+indexing whole cases. We dropped the extraction of each case's summary
+section, the TF-IDF and query-likelihood models, the SAILER pretrained model,
+LightGBM learning to rank over these features, and the dynamic score cutoff.
+These parts need pretraining compute and a larger feature set, and leaving
+them out keeps the system small enough to isolate the effect of the query
+form. Hypothesis~2 tests a neural reranker separately.
+
+\subsection{H1: Citation-Context Queries and Paragraph Max Scoring}
+\subsubsection{Hypothesis} A query built solely from the passages around
+suppressed citations, and matched against candidates paragraph by paragraph,
+will raise first-stage Recall@100 and final micro F1 over the baseline.
+
+\subsubsection{Three Query Forms} To achieve our goal we tested three 
+different query forms.
+
+\begin{itemize}
+  \item \textbf{Full.} The whole case is the query:
+    $s(q,d) = \mathrm{MaxP}(q,d)$.
+  \item \textbf{Contexts\_sum.} Each citation context $c \in C_q$ is its own
+    query, and a case's score is the sum over contexts:
+    $s(q,d) = \sum_{c \in C_q} \mathrm{MaxP}(c,d)$.
+  \item \textbf{Contexts\_max.} As contexts\_sum, but a case's score is the
+    maximum over contexts: $s(q,d) = \max_{c \in C_q} \mathrm{MaxP}(c,d)$.
+\end{itemize}
+A query case with no citation contexts falls back to the Full query.
+
+\subsubsection{Paragraph Max Scoring}\label{sec:maxp} We calculate our paragraph max scoring
+by indexing our paragraphs, then judge a candidate's case score by the max of
+the paragraph scores:
+\begin{equation}
+  \mathrm{MaxP}(q,d) = \max_{p \in d} \mathrm{BM25}(q,p).
+\end{equation}
+We do this instead of scoring the whole case as one document. A cited case is
+usually relevant because of a few paragraphs, and in a long case those
+paragraphs would be diluted by the rest of the text. Scoring by the best
+paragraph lets a long case rank highly when one part of it matches the query
+well.
+
+It is also important to know that we apply the year filtering after we score,
+but before we cut each ranking to its top 100. Candidates dated more than one
+year after the query cannot be cited by it, so removing them frees those places
+in the top 100 for cases that could be relevant. This increases our Recall@100
+on the validation split from 0.5242 to 0.5498 for the Full query and from
+0.5265 to 0.5575 for contexts\_sum (Table~\ref{tab:h1}).
+
+\subsubsection{Output} We output the top-100 results per query, stored in
+the standard TREC run format. This serves as the candidate set for our second
+hypothesis.
+
+\subsection{H2: Neural/LLM Reranking Fused with BM25}
+\plannote{Person B}{
+\begin{itemize}
+  \item State H2 as one testable sentence (fine-tuned cross-encoder beats the
+    best BM25 run on F1@5; the off-the-shelf one does not).
+  \item Candidates: which BM25 run is reranked (contexts\_sum + year, top
+    100?); rerankers only reorder, so Recall@100 is unchanged.
+  \item Cross-encoder: \texttt{cross-encoder/ms-marco-MiniLM-L-6-v2}
+    \cite{wang2020minilm,bajaj2016msmarco,reimers2019sbert}, 512-token
+    inputs; case score = max over (citation context, candidate paragraph)
+    pairs (give the equation); full-text fallback when no contexts.
+  \item Fine-tuning: train queries only; per context, noticed cases as
+    positives and 4 BM25 hard negatives; each example uses the candidate's
+    best BM25 paragraph; 1 epoch, batch 16, lr $2\times10^{-5}$, 10\% warm-up,
+    fixed seed.
+  \item LLM judge: Qwen2.5-3B-Instruct \cite{qwen2025qwen25}, zero-shot
+    YES/NO prompt \cite{sun2023rankgpt}; query = joined contexts (1,024
+    tokens), candidate = paragraphs (2,048 tokens); greedy, 8 new tokens;
+    judges top 20 only; YES before NO, ties by BM25 rank; cached; logs tokens
+    and time.
+  \item Output: one TREC run per reranker, cut to $k=5$. Compute (GPU, time
+    per query).
+\end{itemize}}
+
+\subsection{Choosing the Cutoff $k$}
+\plannote{Shared}{Because COLIEE scores a set, we cut each ranked list to the
+  top $k$. Pick $k$ on the train split with \texttt{eval.py --sweep}, then apply
+  that same $k$ to val and test. Also say whether a score threshold was tried.}
 
 \section{Evaluation and Results}
 
+\subsection{Experimental Setup}
+For our experiment we decided to split the 2,001 originally given train queries
+into an 80/20 split. This gave us 1,600 train queries and 401 validation queries.
+These ids were fixed. All tuning, including the BM25 parameters and the
+cutoff $k$, is done on the train split, and systems are compared on the
+validation split. The 400 official COLIEE 2026 test queries are used once, at
+the end, for the final results in Section~\ref{sec:test}; their labels are
+never used to choose settings.
+
+\textbf{Metrics.} We report micro precision, recall, and F1 at $k=5$, as
+defined in the Introduction, which is the official COLIEE measure. For the
+first stage we also report Recall@100: the share of all noticed cases that
+appear in the top 100 candidates, which bounds what a reranker can recover.
+Every run is scored with the same evaluation script.
+
+\textbf{Significance testing.} To check that a difference between two systems
+is not due to chance, we run two paired, two-sided tests over the validation
+queries. The first is a randomization (permutation) test on the micro metric
+itself: for each query we swap the two systems' results with probability 1/2,
+recompute the difference in micro F1@5 (or micro Recall@100), and repeat this
+10,000 times with a fixed random seed (0). The $p$-value is the share of
+shuffles whose difference is at least as large as the observed one. The second
+is a paired $t$-test on the per-query F1@5 and Recall@100 values. We call a
+difference significant when $p < 0.05$.
+
+\subsection{H1 Results}
+\begin{table*}[t]
+  \centering
+  \caption{Hypothesis 1 results on val (401 queries), BM25 with $k_1=1.5$,
+    $b=0.75$, and paragraph max scoring; $k=5$. Paired two-sided
+    randomization tests (10,000 permutations): contexts\_sum beats Full on
+    F1@5 both without ($p < 0.001$) and with the year filter ($p < 0.001$),
+    but the Recall@100 differences are not significant ($p = 0.90$ and
+    $p = 0.62$).}
+  \label{tab:h1}
+  \small
+  \begin{tabular}{lrrrr}
+    \toprule
+    & P@K & R@K & F1@K & Recall@100 \\
+    \midrule
+    \multicolumn{5}{l}{\emph{Without Year Filter}} \\
+    Full & 0.0988 & 0.1181 & 0.1076 & 0.5242 \\
+    Context\_sum & 0.1312 & 0.1568 & 0.1429 & 0.5265 \\
+    Context\_max & 0.1187 & 0.1419 & 0.1293 & 0.4335 \\
+    \midrule
+    \multicolumn{5}{l}{\emph{With Year Filter}} \\
+    Full & 0.1157 & 0.1383 & 0.1260 & 0.5498 \\
+    Context\_sum & \textbf{0.1446} & \textbf{0.1729} & \textbf{0.1575} & \textbf{0.5575} \\
+    Context\_max & 0.1282 & 0.1532 & 0.1396 & 0.4651 \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/f1_vs_k.pdf}
+  \caption{Micro F1 against $k$ on train (1,600 queries) for the full-case
+    query and contexts\_sum, both with the year filter. The dashed line marks
+    the chosen $k=5$.}
+  \label{fig:f1k}
+\end{figure}
+
+Table~\ref{tab:h1} supports Hypothesis~1 for F1 but not for recall. With the
+year filter, contexts\_sum raises F1@5 from 0.126 for the Full baseline to
+0.158, a relative gain of 25\%. Without the filter the gain is from 0.108 to
+0.143 (33\%). Both differences are significant (randomization $p < 0.001$;
+$t = 4.46$, $p < 0.001$ without the filter). Precision and recall at $k=5$ rise
+together, so the context queries place more noticed cases in the top five
+rather than trading one measure for the other. Summing over contexts also beats
+taking the maximum: contexts\_max reaches only 0.140 with the year filter,
+significantly below contexts\_sum ($p = 0.02$). A case that matches several
+contexts moderately is more likely to be cited than one that matches a single
+context very well. Figure~\ref{fig:f1k} shows that the advantage is not an
+artifact of the chosen cutoff: on train, contexts\_sum stays above Full for
+every $k$ from 1 to 20, and peaks at $k=5$ (F1 0.175), while Full peaks at
+$k=6$ (0.135).
+
+Recall@100, however, barely changes. Contexts\_sum finds 55.8\% of the noticed
+cases in its top 100 against 55.0\% for Full with the year filter, and 52.7\%
+against 52.4\% without it; neither difference is significant ($p = 0.62$ and
+$p = 0.90$). Contexts\_max is clearly worse here (46.5\%). The context queries
+therefore mainly \emph{reorder} the candidates that Full already finds, moving
+noticed cases toward the top, rather than bringing new ones in. For the
+reranker in Hypothesis~2 this has two consequences. Its candidate pool is about
+the same whichever query form produces it. And about 44\% of the noticed cases
+never reach the top 100, so they are out of reach for any reranker; the
+first stage sets a ceiling on the final recall.
+
+Figure~\ref{fig:recall} shows where in the ranking the two query forms differ.
+Contexts\_sum finds more noticed cases near the top (Recall@10 of 0.246
+against 0.211, and 0.341 against 0.298 at 20), but the gap closes as $n$
+grows and is under one point at $n = 100$. Neither curve has levelled off at
+100, so passing a deeper candidate list to the reranker would still add
+noticed cases.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/recall_at_n.pdf}
+  \caption{Micro Recall@$n$ on val (401 queries) for the full-case query and
+    contexts\_sum, both with the year filter, for $n = 10, 20, \ldots, 100$.}
+  \label{fig:recall}
+\end{figure}
+
+The year filter helps every query form, raising F1@5 for both Full (0.108 to
+0.126) and contexts\_sum (0.143 to 0.158), and raising Recall@100 by removing
+candidates that are too recent to be cited.
+
+\subsection{H2 Results}
+\plannote{Person B}{
+\begin{itemize}
+  \item \textbf{Table 3 (val, 401 queries):} rows = best BM25 (contexts\_sum +
+    year, from H1), pretrained cross-encoder, fine-tuned cross-encoder, LLM
+    judge (top 20). Columns = P@5, R@5, F1@5, plus time per query.
+  \item Significance of each reranker vs.\ BM25 on F1@5:
+    \texttt{scripts/eval.py --run RERANK.run --queries val --compare
+    runs/bm25\_contexts\_sum\_year\_val.run} (randomization + paired $t$).
+  \item LLM judge: share of YES answers and of invalid responses (from the stats
+    file).
+  \item 2--3 sentences: is H2 supported (fine-tuned helps, off-the-shelf does
+    not)?
+\end{itemize}}
+
+\subsection{Final Test Results}
+\label{sec:test}
+\plannote{Shared}{
+\textbf{Table 4 (test, 400 queries):} BM25 baseline (full), best H1 system, best
+H2 system, with P/R/F1 at the chosen $k$. Add the COLIEE 2026 official top and
+median Task 1 F1 for context, if published (cite the overview). Run once, at the
+end, after all choices are frozen.}
+
 \section{Discussion}
+\plannote{Shared}{About 0.5--0.75 column.
+\begin{itemize}
+  \item \textbf{Courtney:} where citation contexts help or hurt (queries with
+    few or no suppressed markers); effect of French removal and the year rule
+    (the 322 remaining ``cited after query'' pairs as a known error source);
+    1--2 example queries.
+  \item \textbf{Person B:} error analysis of the rerankers: 512-token
+    truncation and best-paragraph training pairs; the LLM judge seeing only
+    the first 2,048 tokens of a candidate; cases where they promote wrong
+    candidates; cost vs.\ gain.
+  \item \textbf{Shared:} val vs.\ test gap (compare with ABAI's
+    cross-validation-to-test gap \cite{Cho2026ABAI}); limitations (one split,
+    simplified THUIR, compute limits).
+\end{itemize}}
 
 \section{Conclusion}
+\plannote{Shared}{One paragraph: restate H1 and H2 and whether each held, with
+  the headline test F1 and Recall@100 numbers; one or two lines of future work
+  (e.g.\ better year extraction, a legal-domain or larger reranker,
+  fusing reranker and BM25 scores, a per-query cutoff).}
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{references}

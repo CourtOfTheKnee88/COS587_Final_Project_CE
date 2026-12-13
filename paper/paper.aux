@@ -2,25 +2,104 @@
 \providecommand\hyper@newdestlabel[2]{}
 \providecommand\HyField@AuxAddToFields[1]{}
 \providecommand\HyField@AuxAddToCoFields[2]{}
-\citation{hearst2009search}
+\citation{Goebel2025COLIEE}
+\citation{li2023thuircoliee2023incorporatingstructural}
+\@writefile{toc}{\contentsline {section}{Abstract}{1}{section*.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.1}Problem}{1}{subsection.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2}About the Dataset}{1}{subsection.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {1.2.1}How the Data Is Formatted}{1}{subsubsection.1.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {1.2.2}Redacted Information}{1}{subsubsection.1.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.3}Our Approach}{1}{subsection.1.3}\protected@file@percent }
+\citation{Goebel2025COLIEE}
+\citation{li2023thuircoliee2023incorporatingstructural}
+\citation{li2024tqm}
+\citation{tang2025uqlegalai}
+\citation{ngo2026nowj}
+\citation{Cho2026ABAI}
+\citation{robertson2009bm25}
+\citation{rosa2021bm25}
+\citation{dai2019deeper}
+\citation{li2023thuircoliee2023incorporatingstructural}
+\citation{nogueira2019passage}
+\citation{wang2020minilm}
+\citation{bajaj2016msmarco}
+\citation{reimers2019sbert}
+\citation{chalkidis2020legalbert}
+\citation{li2023sailer}
+\citation{sun2023rankgpt}
+\citation{ngo2026nowj}
+\citation{danilak2021langdetect}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Related Work}{2}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}COLIEE Task 1 Systems}{2}{subsection.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Lexical Retrieval and Long Documents}{2}{subsection.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Neural and LLM Reranking}{2}{subsection.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Methodology}{2}{section.3}\protected@file@percent }
+\newlabel{sec:method}{{3}{2}{Methodology}{section.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Preprocessing}{2}{subsection.3.1}\protected@file@percent }
+\citation{li2023thuircoliee2023incorporatingstructural}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Our pipeline. Preprocessing builds a French-free paragraph index, citation contexts and an estimated year for every case. Hypothesis\nonbreakingspace 1 (blue) compares query forms for the BM25 first stage. Hypothesis\nonbreakingspace 2 (orange) reranks the BM25 top 100 with a cross-encoder or an LLM judge. Each ranking is cut to the top $k=5$ and scored with micro P/R/F1.}}{3}{figure.caption.4}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:pipeline}{{1}{3}{Our pipeline. Preprocessing builds a French-free paragraph index, citation contexts and an estimated year for every case. Hypothesis~1 (blue) compares query forms for the BM25 first stage. Hypothesis~2 (orange) reranks the BM25 top 100 with a cross-encoder or an LLM judge. Each ranking is cut to the top $k=5$ and scored with micro P/R/F1}{figure.caption.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Statistics of the COLIEE 2026 Task\nonbreakingspace 1 training collection before and after preprocessing. \emph  {Before} counts the raw case files, split on their \texttt  {[n]} paragraph markers, with whitespace tokens. \emph  {After} counts the processed corpus with French sentences and suppression markers removed, tokenized with our pipeline (lowercased, stopwords removed). A case is bilingual if it contains a French translation.}}{3}{table.caption.5}\protected@file@percent }
+\newlabel{tab:collection}{{1}{3}{Statistics of the COLIEE 2026 Task~1 training collection before and after preprocessing. \emph {Before} counts the raw case files, split on their \texttt {[n]} paragraph markers, with whitespace tokens. \emph {After} counts the processed corpus with French sentences and suppression markers removed, tokenized with our pipeline (lowercased, stopwords removed). A case is bilingual if it contains a French translation}{table.caption.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces A citation context. The marker sentence is the first sentence of the paragraph, so the window holds it and the sentence after it.}}{3}{figure.caption.6}\protected@file@percent }
+\newlabel{fig:context}{{2}{3}{A citation context. The marker sentence is the first sentence of the paragraph, so the window holds it and the sentence after it}{figure.caption.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Baseline}{3}{subsection.3.2}\protected@file@percent }
+\newlabel{sec:baseline}{{3.2}{3}{Baseline}{subsection.3.2}{}}
+\citation{wang2020minilm,bajaj2016msmarco,reimers2019sbert}
+\citation{qwen2025qwen25}
+\citation{sun2023rankgpt}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}H1: Citation-Context Queries and Paragraph Max Scoring}{4}{subsection.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.1}Hypothesis}{4}{subsubsection.3.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.2}Three Query Forms}{4}{subsubsection.3.3.2}\protected@file@percent }
+\newlabel{sec:maxp}{{3.3.3}{4}{Paragraph Max Scoring}{subsubsection.3.3.3}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.3}Paragraph Max Scoring}{4}{subsubsection.3.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.4}Output}{4}{subsubsection.3.3.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}H2: Neural/LLM Reranking Fused with BM25}{4}{subsection.3.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5}Choosing the Cutoff $k$}{4}{subsection.3.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Evaluation and Results}{4}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Experimental Setup}{4}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}H1 Results}{4}{subsection.4.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Hypothesis 1 results on val (401 queries), BM25 with $k_1=1.5$, $b=0.75$, and paragraph max scoring; $k=5$. Paired two-sided randomization tests (10,000 permutations): contexts\_sum beats Full on F1@5 both without ($p < 0.001$) and with the year filter ($p < 0.001$), but the Recall@100 differences are not significant ($p = 0.90$ and $p = 0.62$).}}{5}{table.caption.7}\protected@file@percent }
+\newlabel{tab:h1}{{2}{5}{Hypothesis 1 results on val (401 queries), BM25 with $k_1=1.5$, $b=0.75$, and paragraph max scoring; $k=5$. Paired two-sided randomization tests (10,000 permutations): contexts\_sum beats Full on F1@5 both without ($p < 0.001$) and with the year filter ($p < 0.001$), but the Recall@100 differences are not significant ($p = 0.90$ and $p = 0.62$)}{table.caption.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Micro F1 against $k$ on train (1,600 queries) for the full-case query and contexts\_sum, both with the year filter. The dashed line marks the chosen $k=5$.}}{5}{figure.caption.8}\protected@file@percent }
+\newlabel{fig:f1k}{{3}{5}{Micro F1 against $k$ on train (1,600 queries) for the full-case query and contexts\_sum, both with the year filter. The dashed line marks the chosen $k=5$}{figure.caption.8}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Micro Recall@$n$ on val (401 queries) for the full-case query and contexts\_sum, both with the year filter, for $n = 10, 20, \ldots  , 100$.}}{5}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:recall}{{4}{5}{Micro Recall@$n$ on val (401 queries) for the full-case query and contexts\_sum, both with the year filter, for $n = 10, 20, \ldots , 100$}{figure.caption.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}H2 Results}{5}{subsection.4.3}\protected@file@percent }
+\citation{Cho2026ABAI}
 \bibstyle{ACM-Reference-Format}
 \bibdata{references}
+\bibcite{bajaj2016msmarco}{{1}{2016}{{Bajaj et~al\mbox  {.}}}{{}}}
+\bibcite{chalkidis2020legalbert}{{2}{2020}{{Chalkidis et~al\mbox  {.}}}{{}}}
+\bibcite{Cho2026ABAI}{{3}{2026}{{Cho et~al\mbox  {.}}}{{}}}
+\bibcite{dai2019deeper}{{4}{2019}{{Dai and Callan}}{{}}}
+\bibcite{danilak2021langdetect}{{5}{2021}{{Danilak}}{{}}}
+\bibcite{Goebel2025COLIEE}{{6}{2025}{{Goebel et~al\mbox  {.}}}{{}}}
+\bibcite{li2023sailer}{{7}{2023a}{{Li et~al\mbox  {.}}}{{}}}
+\bibcite{li2024tqm}{{8}{2024}{{Li et~al\mbox  {.}}}{{}}}
+\bibcite{li2023thuircoliee2023incorporatingstructural}{{9}{2023b}{{Li et~al\mbox  {.}}}{{}}}
+\bibcite{ngo2026nowj}{{10}{2026}{{Ngo et~al\mbox  {.}}}{{}}}
+\bibcite{nogueira2019passage}{{11}{2019}{{Nogueira and Cho}}{{}}}
+\bibcite{qwen2025qwen25}{{12}{2024}{{Qwen Team}}{{}}}
+\bibcite{reimers2019sbert}{{13}{2019}{{Reimers and Gurevych}}{{}}}
+\bibcite{robertson2009bm25}{{14}{2009}{{Robertson and Zaragoza}}{{}}}
+\bibcite{rosa2021bm25}{{15}{2021}{{Rosa et~al\mbox  {.}}}{{}}}
+\bibcite{sun2023rankgpt}{{16}{2023}{{Sun et~al\mbox  {.}}}{{}}}
+\bibcite{tang2025uqlegalai}{{17}{2025}{{Tang et~al\mbox  {.}}}{{}}}
+\bibcite{wang2020minilm}{{18}{2020}{{Wang et~al\mbox  {.}}}{{}}}
 \newlabel{tocindent-1}{0pt}
 \newlabel{tocindent0}{0pt}
 \newlabel{tocindent1}{4.185pt}
 \newlabel{tocindent2}{10.34999pt}
-\newlabel{tocindent3}{0pt}
+\newlabel{tocindent3}{18.198pt}
 \newlabel{tocindent4}{0pt}
 \newlabel{tocindent5}{0pt}
-\@writefile{toc}{\contentsline {section}{Abstract}{1}{section*.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {2}Related Work}{1}{section.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3}Methodology}{1}{section.3}\protected@file@percent }
-\newlabel{sec:method}{{3}{1}{Methodology}{section.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Preprocessing}{1}{subsection.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4}Evaluation and Results}{1}{section.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5}Discussion}{1}{section.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {6}Conclusion}{1}{section.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{References}{1}{section*.5}\protected@file@percent }
-\newlabel{TotPages}{{1}{1}{}{page.1}{}}
-\gdef \@abspage@last{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Final Test Results}{6}{subsection.4.4}\protected@file@percent }
+\newlabel{sec:test}{{4.4}{6}{Final Test Results}{subsection.4.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Discussion}{6}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Conclusion}{6}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{References}{6}{section*.11}\protected@file@percent }
+\newlabel{TotPages}{{6}{6}{}{page.6}{}}
+\gdef \@abspage@last{6}
