@@ -69,7 +69,7 @@
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.5}Choosing the Cutoff $k$}{4}{subsection.3.5}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {4}Evaluation and Results}{4}{section.4}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Experimental Setup}{4}{subsection.4.1}\protected@file@percent }
-\citation{Cho2026ABAI}
+\citation{ngo2026nowj}
 \@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Micro F1 against $k$ on train (1,600 queries) for the full-case query and contexts\_sum, both with the year filter. The dashed line marks the chosen $k=5$.}}{5}{figure.caption.8}\protected@file@percent }
 \newlabel{fig:f1k}{{3}{5}{Micro F1 against $k$ on train (1,600 queries) for the full-case query and contexts\_sum, both with the year filter. The dashed line marks the chosen $k=5$}{figure.caption.8}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.2}H1 Results}{5}{subsection.4.2}\protected@file@percent }
@@ -78,7 +78,15 @@
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.3}H2 Results}{5}{subsection.4.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Final Test Results}{5}{subsection.4.4}\protected@file@percent }
 \newlabel{sec:test}{{4.4}{5}{Final Test Results}{subsection.4.4}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {5}Discussion}{5}{section.5}\protected@file@percent }
+\citation{Cho2026ABAI}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Hypothesis 1 results on val (401 queries), BM25 with $k_1=1.5$, $b=0.75$, and paragraph max scoring; $k=5$. Paired two-sided randomization tests (10,000 permutations): contexts\_sum beats Full on F1@5 both without ($p < 0.001$) and with the year filter ($p < 0.001$), but the Recall@100 differences are not significant ($p = 0.90$ and $p = 0.62$).}}{6}{table.caption.7}\protected@file@percent }
+\newlabel{tab:h1}{{2}{6}{Hypothesis 1 results on val (401 queries), BM25 with $k_1=1.5$, $b=0.75$, and paragraph max scoring; $k=5$. Paired two-sided randomization tests (10,000 permutations): contexts\_sum beats Full on F1@5 both without ($p < 0.001$) and with the year filter ($p < 0.001$), but the Recall@100 differences are not significant ($p = 0.90$ and $p = 0.62$)}{table.caption.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Final results on the 400 official COLIEE 2026 test queries (test pool of 1,848 cases), BM25 with $k_1=1.5$, $b=0.75$, the year filter and $k=5$, run once after all settings were fixed. Validation F1@5 from Table\nonbreakingspace \ref {tab:h1} is shown for comparison.}}{6}{table.caption.10}\protected@file@percent }
+\newlabel{tab:test}{{3}{6}{Final results on the 400 official COLIEE 2026 test queries (test pool of 1,848 cases), BM25 with $k_1=1.5$, $b=0.75$, the year filter and $k=5$, run once after all settings were fixed. Validation F1@5 from Table~\ref {tab:h1} is shown for comparison}{table.caption.10}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Discussion}{6}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Where Citation Contexts Help and Hurt}{6}{subsection.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Effect of Preprocessing}{6}{subsection.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Error Sources}{6}{subsection.5.3}\protected@file@percent }
 \bibstyle{ACM-Reference-Format}
 \bibdata{references}
 \bibcite{bajaj2016msmarco}{{1}{2016}{{Bajaj et~al\mbox  {.}}}{{}}}
@@ -112,9 +120,7 @@
 \newlabel{tocindent3}{18.198pt}
 \newlabel{tocindent4}{0pt}
 \newlabel{tocindent5}{0pt}
-\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Hypothesis 1 results on val (401 queries), BM25 with $k_1=1.5$, $b=0.75$, and paragraph max scoring; $k=5$. Paired two-sided randomization tests (10,000 permutations): contexts\_sum beats Full on F1@5 both without ($p < 0.001$) and with the year filter ($p < 0.001$), but the Recall@100 differences are not significant ($p = 0.90$ and $p = 0.62$).}}{6}{table.caption.7}\protected@file@percent }
-\newlabel{tab:h1}{{2}{6}{Hypothesis 1 results on val (401 queries), BM25 with $k_1=1.5$, $b=0.75$, and paragraph max scoring; $k=5$. Paired two-sided randomization tests (10,000 permutations): contexts\_sum beats Full on F1@5 both without ($p < 0.001$) and with the year filter ($p < 0.001$), but the Recall@100 differences are not significant ($p = 0.90$ and $p = 0.62$)}{table.caption.7}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {6}Conclusion}{6}{section.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{References}{6}{section*.11}\protected@file@percent }
-\newlabel{TotPages}{{6}{6}{}{page.6}{}}
-\gdef \@abspage@last{6}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Conclusion}{7}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{References}{7}{section*.12}\protected@file@percent }
+\newlabel{TotPages}{{7}{7}{}{page.7}{}}
+\gdef \@abspage@last{7}
