@@ -591,7 +591,7 @@ candidates that are too recent to be cited.
     judge (top 20). Columns = P@5, R@5, F1@5, plus time per query.
   \item Significance of each reranker vs.\ BM25 on F1@5:
     \texttt{scripts/eval.py --run RERANK.run --queries val --compare
-    runs/bm25\_contexts\_sum\_year\_val.run} (randomization + paired $t$).
+    runs/bm25\_contexts\_sum\_year\_val\_k15.run} (randomization + paired $t$).
   \item LLM judge: share of YES answers and of invalid responses (from the stats
     file).
   \item 2--3 sentences: is H2 supported (fine-tuned helps, off-the-shelf does
@@ -600,20 +600,112 @@ candidates that are too recent to be cited.
 
 \subsection{Final Test Results}
 \label{sec:test}
-\plannote{Shared}{
-\textbf{Table 4 (test, 400 queries):} BM25 baseline (full), best H1 system, best
-H2 system, with P/R/F1 at the chosen $k$. Add the COLIEE 2026 official top and
-median Task 1 F1 for context, if published (cite the overview). Run once, at the
-end, after all choices are frozen.}
+% Runs: runs/bm25_full_year_test.run, runs/bm25_contexts_sum_year_test_k15.run
+\begin{table}[t]
+  \centering
+  \caption{Final results on the 400 official COLIEE 2026 test queries (test
+    pool of 1,848 cases), BM25 with $k_1=1.5$, $b=0.75$, the year filter and
+    $k=5$, run once after all settings were fixed. Validation F1@5 from
+    Table~\ref{tab:h1} is shown for comparison.}
+  \label{tab:test}
+  \small
+  \begin{tabular}{lrrrrr}
+    \toprule
+    & P@5 & R@5 & F1@5 & R@100 & Val F1@5 \\
+    \midrule
+    Full         & 0.2430 & 0.2777 & 0.2592 & 0.7480 & 0.1260 \\
+    Contexts\_sum & 0.2580 & 0.2949 & \textbf{0.2752} & \textbf{0.7537} & 0.1575 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:test} gives the results on the official test queries. As on
+validation, contexts\_sum beats the Full baseline on F1@5, but by less: 0.275
+against 0.259, a gain of 0.016 (6\% relative) compared with 0.032 (25\%) on
+validation. The evidence for this gain is weaker than on validation. The
+paired $t$-test on per-query F1@5 is just significant ($t = 2.01$,
+$p = 0.045$), but the randomization test on micro F1@5 is not ($p = 0.15$), so
+we cannot claim with confidence that Hypothesis~1 holds on the test set. As on
+validation, Recall@100 barely changes (0.754 against 0.748, $p = 0.69$).
+
+All test scores are much higher than on validation, but the two are not
+directly comparable: test queries search a pool of 1,848 cases instead of
+7,708, so there are far fewer wrong candidates to rank above the noticed ones,
+and about three quarters of the noticed cases reach the top 100.
+For context, the best COLIEE 2026 Task~1 run reached an F1 of 0.422
+\cite{ngo2026nowj}, using large embedding models, fine-tuned rerankers and a
+per-query cutoff; our BM25-only system reaches 0.275.
+\tbd{Person B: add the best H2 reranker run on test, if one is run.}
 
 \section{Discussion}
 
+\subsection{Where Citation Contexts Help and Hurt}
+To see where the gain in Table~\ref{tab:h1} comes from, we compared the two
+query forms query by query on the validation split (both with the year filter).
+Contexts\_sum places more noticed cases in the top five than Full for 99 of the
+401 queries, fewer for 56, and the same number for 246; 155 of those ties get
+no noticed case right under either form. In total, contexts\_sum finds 58 more
+noticed cases in the top five. The context queries therefore help about twice
+as many queries as they hurt, but most queries are unaffected.
+
+The gain depends on how many contexts a query case has (11.7 on average for
+the validation queries; only one has none). It is largest for the 268 queries
+with 4 to 15 contexts, which account for 46 of the 58 extra noticed cases and
+gain up to 0.20 noticed cases per query for 9 to 15 contexts. It is smaller for
+queries with 1 to 3 contexts (0.12 per query) or 16 to 30 (0.11), and turns
+negative for the 11 very long cases with more than 30 contexts ($-0.18$ per
+query), where the summed score is spread over many unrelated points of law. The contexts help most when they
+name a specific legal issue. In query 029758, for example, the contexts are
+about refusing and revoking passports, and contexts\_sum finds three of its
+five noticed cases in the top five where Full finds none; query 034867, about
+inadmissibility for membership in a terrorist organization, improves in the
+same way.
+
+Contexts hurt in three recurring situations. First, many contexts are
+boilerplate about the standard of review (``reviewable on the standard of
+reasonableness''), which matches hundreds of Federal Court cases. The 129
+queries in which at least 30\% of the contexts are of this kind gain only 0.06
+noticed cases per query, against 0.18 for the other 272. In query 048137, for
+example, most of the contexts discuss the correctness standard and
+procedural fairness, and contexts\_sum finds two of its ten noticed cases in
+the top five where Full finds four. Second, some contexts are long quotations
+from the Charter or from Supreme Court judgments, so their words belong to the
+quoted text rather than to the point the query case is making; query 005806
+drops from three noticed cases in the top five to one. Third, some citations
+are only partly suppressed, so a context begins with leftover citation text
+such as ``300 N.R. 362; 2002 FCA 384'', which adds noise rather than content.
+Down-weighting standard-of-review contexts and stripping leftover citation
+text are simple fixes that we leave for future work.
+
+\subsection{Effect of Preprocessing}
+Removing French text shrinks the collection by 34,424 paragraphs and, together
+with stopword and marker removal, roughly halves the mean length of a case
+(Table~\ref{tab:collection}). Without it, the French half of each of the 897
+bilingual cases would repeat the English half in another language, adding
+index terms that no English query can match and duplicating paragraph
+identifiers. We did not run BM25 with the French text left in, so we cannot
+measure its effect on retrieval directly.
+
+The year rule had a clearer effect. Estimating each case's year from its
+header date, or otherwise from the latest year it mentions, reduced the
+labelled pairs in which the cited case appears newer than the query from 1,665
+to 322 of 8,251, and the year filter built on it raises F1@5 for every query
+form (0.108 to 0.126 for Full and 0.143 to 0.158 for contexts\_sum). The
+remaining 322 pairs are a known error source: the cited case cannot be newer
+than the query, so at least one of the two years is wrong.
+
+\subsection{Error Sources}
+The largest limit is the first stage. With contexts\_sum and the year filter,
+742 of the 1,677 noticed validation cases (44.2\%) are not in the top 100, so
+no reranker can recover them, and 196 of the 401 queries (48.9\%) have no
+noticed case in the top five. The year filter also removes some true
+citations: 22 of the 1,677 noticed pairs (1.3\%) have a cited case dated more than one
+year after the query. Many of these come from query cases whose year is the
+latest year mentioned in the text, which can only underestimate the true
+decision year; a better date extractor would recover them.
+
 \plannote{Shared}{About 0.5--0.75 column.
 \begin{itemize}
-  \item \textbf{Courtney:} where citation contexts help or hurt (queries with
-    few or no suppressed markers); effect of French removal and the year rule
-    (the 322 remaining ``cited after query'' pairs as a known error source);
-    1--2 example queries.
   \item \textbf{Person B:} error analysis of the rerankers: 512-token
     truncation and best-paragraph training pairs; the LLM judge seeing only
     the first 2,048 tokens of a candidate; cases where they promote wrong

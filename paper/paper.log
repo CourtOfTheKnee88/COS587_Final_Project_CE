@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.22)  13 DEC 2026 18:59
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.22)  13 DEC 2026 19:42
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -1240,7 +1240,7 @@ Class acmart Warning: \vspace should only be used to provide space above/below s
 [4.4]
 LaTeX Font Info:    Font shape `T1/LinuxLibertineT-TLF/m/it' will be
 (Font)              scaled to size 8.0pt on input line 519.
-<figures/f1_vs_k.pdf, id=228, 239.14156pt x 166.17636pt>
+<figures/f1_vs_k.pdf, id=240, 239.14156pt x 166.17636pt>
 File: figures/f1_vs_k.pdf Graphic file (type pdf)
 <use figures/f1_vs_k.pdf>
 Package pdftex.def Info: figures/f1_vs_k.pdf  used on input line 534.
@@ -1249,7 +1249,7 @@ Package pdftex.def Info: figures/f1_vs_k.pdf  used on input line 534.
 
 Class acmart Warning: A possible image without description on input line 539.
 
-<figures/recall_at_n.pdf, id=232, 239.05122pt x 166.33705pt>
+<figures/recall_at_n.pdf, id=244, 239.05122pt x 166.33705pt>
 File: figures/recall_at_n.pdf Graphic file (type pdf)
 <use figures/recall_at_n.pdf>
 Package pdftex.def Info: figures/recall_at_n.pdf  used on input line 576.
@@ -1263,25 +1263,24 @@ Class acmart Warning: \vspace should only be used to provide space above/below s
 
 Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 599.
 
+[5.5 <./figures/f1_vs_k.pdf> <./figures/recall_at_n.pdf>]
 
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 607.
-
-
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 607.
+Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 716.
 
 
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 624.
+Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 716.
 
 
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 624.
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [6.6]
+
+Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 722.
 
 
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 630.
+Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 722.
 
-
-Class acmart Warning: \vspace should only be used to provide space above/below surrounding objects on input line 630.
-
-[5.5 <./figures/f1_vs_k.pdf> <./figures/recall_at_n.pdf>] (./paper.bbl
+(./paper.bbl
 LaTeX Font Info:    Font shape `T1/LinuxLibertineT-TLF/m/it' will be
 (Font)              scaled to size 7.0pt on input line 54.
 LaTeX Info: Redefining \tempurl on input line 145.
@@ -1305,27 +1304,27 @@ Package balance Warning: You have called \balance in second column
 File: se-pdfdoc.def 2019/11/29 v1.12 stringenc: PDFDocEncoding
 ) (/usr/local/texlive/2026/texmf-dist/tex/generic/stringenc/se-utf8.def
 File: se-utf8.def 2019/11/29 v1.12 stringenc: UTF-8
-) [6.6] (./paper.aux)
+) [7.7] (./paper.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
 Package rerunfilecheck Info: File `paper.out' has not changed.
-(rerunfilecheck)             Checksum: 4EA3B30185990874C018C9F6A48CE734;3764.
+(rerunfilecheck)             Checksum: 4077AC14207B61B8B1733DE499C056C7;4396.
  ) 
 Here is how much of TeX's memory you used:
- 32272 strings out of 467525
- 588606 string characters out of 5418982
- 1055796 words of memory out of 5000000
- 59778 multiletter control sequences out of 15000+600000
- 846299 words of font info for 527 fonts, out of 8000000 for 9000
+ 32296 strings out of 467525
+ 589106 string characters out of 5418982
+ 1053267 words of memory out of 5000000
+ 59782 multiletter control sequences out of 15000+600000
+ 847656 words of font info for 537 fonts, out of 8000000 for 9000
  1302 hyphenation exceptions out of 8191
  90i,12n,131p,1114b,925s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/inconsolata/Inconsolata-zi4b.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/inconsolata/Inconsolata-zi4r.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/newtx/LibertineMathMI.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/newtx/LibertineMathMI5.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/newtx/LibertineMathMI7.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinBiolinumT.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinBiolinumTB.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinBiolinumTI.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinLibertineT.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinLibertineTB.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinLibertineTBI.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinLibertineTI.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/newtx/NewTXMI.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/newtx/txexs.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/newtx/txmiaX.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/newtx/txsys.pfb>
-Output written on paper.pdf (6 pages, 589021 bytes).
+Output written on paper.pdf (7 pages, 606601 bytes).
 PDF statistics:
- 463 PDF objects out of 1000 (max. 8388607)
- 338 compressed objects within 4 object streams
- 80 named destinations out of 1000 (max. 500000)
- 109279 words of extra memory for PDF output out of 128383 (max. 10000000)
+ 489 PDF objects out of 1000 (max. 8388607)
+ 362 compressed objects within 4 object streams
+ 85 named destinations out of 1000 (max. 500000)
+ 109303 words of extra memory for PDF output out of 128383 (max. 10000000)
 

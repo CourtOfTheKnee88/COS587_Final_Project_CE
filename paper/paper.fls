@@ -601,6 +601,8 @@ INPUT ./figures/recall_at_n.pdf
 INPUT ./figures/recall_at_n.pdf
 INPUT ./figures/recall_at_n.pdf
 INPUT ./figures/recall_at_n.pdf
+INPUT /usr/local/texlive/2026/texmf-dist/fonts/vf/public/libertine/LinLibertineTI-tlf-t1.vf
+INPUT /usr/local/texlive/2026/texmf-dist/fonts/tfm/public/libertine/LinLibertineTI-tlf-t1--base.tfm
 INPUT ./paper.bbl
 INPUT ./paper.bbl
 INPUT paper.bbl
@@ -611,8 +613,6 @@ INPUT /usr/local/texlive/2026/texmf-dist/tex/generic/stringenc/se-pdfdoc.def
 INPUT /usr/local/texlive/2026/texmf-dist/tex/generic/stringenc/se-utf8.def
 INPUT /usr/local/texlive/2026/texmf-dist/tex/generic/stringenc/se-utf8.def
 INPUT /usr/local/texlive/2026/texmf-dist/tex/generic/stringenc/se-utf8.def
-INPUT /usr/local/texlive/2026/texmf-dist/fonts/vf/public/libertine/LinLibertineTI-tlf-t1.vf
-INPUT /usr/local/texlive/2026/texmf-dist/fonts/tfm/public/libertine/LinLibertineTI-tlf-t1--base.tfm
 INPUT /usr/local/texlive/2026/texmf-dist/fonts/vf/public/libertine/LinLibertineTI-tlf-t1.vf
 INPUT /usr/local/texlive/2026/texmf-dist/fonts/tfm/public/libertine/LinLibertineTI-tlf-t1--base.tfm
 INPUT paper.aux
