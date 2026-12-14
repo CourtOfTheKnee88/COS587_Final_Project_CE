@@ -145,6 +145,7 @@ def main():
     parser.add_argument("--corpus", required=True, help="Path to the processed JSONL corpus")
     parser.add_argument("--bm25-run", required=True, help="Path to the BM25 candidate run")
     parser.add_argument("--output", required=True, help="Path to the output TREC run")
+    parser.add_argument("--max-pairs", type=int, default=0, help="Maximum neural pairs per candidate; 0 means exhaustive")
     parser.add_argument("--top-k", type=int, default=100, help="Number of candidates to rerank per query")
     parser.add_argument("--batch-size", type=int, default=32, help="Cross-encoder prediction batch size")
     parser.add_argument("--model", default=MODEL_NAME, help="Pretrained model name or fine-tuned checkpoint path")
@@ -155,9 +156,18 @@ def main():
     if args.top_k < 1 or args.batch_size < 1:
         parser.error("top-k and batch-size must be positive")
 
+    if args.max_pairs < 0:
+        parser.error("max-pairs cannot be negative")
+
     corpus = load_corpus(args.corpus)
     rankings = load_run(args.bm25_run, top_k=args.top_k)
-    reranker = LegalCrossEncoder(model_name=args.model, batch_size=args.batch_size)
+
+    reranker = LegalCrossEncoder(
+        model_name=args.model,
+        batch_size=args.batch_size,
+        max_pairs=args.max_pairs
+    )
+
     results = rerank_queries(corpus, rankings, reranker)
 
     write_run(results, args.output, tag=args.tag)
