@@ -96,6 +96,37 @@ def get_placeholder_count(case):
     """Read placeholder count if preprocessing provides it."""
     return case.get("placeholder_count")
 
+
+def attach_placeholder_counts(corpus, counts_path):
+    """Attach verified placeholder counts to the in-memory corpus."""
+
+    if counts_path is None:
+        return
+
+    with open(counts_path, "r", encoding="utf-8") as file:
+        counts = json.load(file)
+
+    missing = set(corpus) - set(counts)
+    unexpected = set(counts) - set(corpus)
+
+    if missing or unexpected:
+        raise ValueError(
+            f"Placeholder ID mismatch: "
+            f"{len(missing)} missing, "
+            f"{len(unexpected)} unexpected."
+        )
+
+    for case_id, count in counts.items():
+        if type(count) is not int or count < 0:
+            raise ValueError(
+                f"Invalid placeholder count for {case_id}: {count}"
+            )
+
+        corpus[case_id]["placeholder_count"] = count
+
+    print(f"Attached placeholder counts to {len(counts)} cases.")
+
+
 def build_features(corpus, rankings, cross_encoder_scores, llm_features, qld_scores, qrels=None):
     """Build one feature row per Bm25 candidate."""
     rows = []
@@ -228,6 +259,7 @@ def main():
     parser.add_argument("--output", required=True)
     parser.add_argument("--qld-run")
     parser.add_argument("--qrels")
+    parser.add_argument("--placeholder-counts")
     parser.add_argument("--top-k", type=int, default=100)
 
     args = parser.parse_args()
@@ -236,6 +268,9 @@ def main():
         parser.error("top-k must be positive")
 
     corpus = load_corpus(args.corpus)
+
+    attach_placeholder_counts(corpus, args.placeholder_counts)
+
     rankings = load_run(args.bm25_run, top_k=args.top_k)
     cross_encoder_scores = load_score_lookup(args.cross_encoder_run)
     llm_features = load_llm_features(args.llm_features)
