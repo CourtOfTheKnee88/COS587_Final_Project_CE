@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.22)  14 DEC 2026 11:32
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.22)  14 DEC 2026 12:02
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -1063,47 +1063,44 @@ LaTeX Font Info:    Font shape `U/ntxexa/m/n' will be
 (Font)              scaled to size 9.0pt on input line 80.
 LaTeX Font Info:    Font shape `U/ntxexa/m/n' will be
 (Font)              scaled to size 6.6pt on input line 80.
+LaTeX Font Info:    Font shape `T1/LinuxLibertineT-TLF/m/it' will be
+(Font)              scaled to size 9.0pt on input line 86.
 LaTeX Font Info:    Font shape `T1/LinuxLibertineT-TLF/m/n' will be
-(Font)              scaled to size 6.6pt on input line 102.
+(Font)              scaled to size 6.6pt on input line 100.
 LaTeX Font Info:    Font shape `T1/LinuxLibertineT-TLF/m/n' will be
-(Font)              scaled to size 5.5pt on input line 102.
+(Font)              scaled to size 5.5pt on input line 100.
 LaTeX Font Info:    Font shape `T1/LinuxBiolinumT-TLF/m/n' will be
-(Font)              scaled to size 9.0pt on input line 106.
+(Font)              scaled to size 9.0pt on input line 104.
 LaTeX Font Info:    Font shape `T1/LinuxBiolinumT-TLF/m/it' will be
-(Font)              scaled to size 9.0pt on input line 106.
-LaTeX Font Info:    Trying to load font information for T1+zi4 on input line 121.
+(Font)              scaled to size 9.0pt on input line 104.
+LaTeX Font Info:    Trying to load font information for T1+zi4 on input line 117.
  (/usr/local/texlive/2026/texmf-dist/tex/latex/inconsolata/t1zi4.fd
 File: t1zi4.fd 2018/01/14 T1/zi4 (Inconsolata)
 )
 LaTeX Font Info:    Font shape `T1/zi4/m/n' will be
-(Font)              scaled to size 9.0pt on input line 121.
+(Font)              scaled to size 9.0pt on input line 117.
 Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             `zi4' (encoding: T1).
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
-LaTeX Font Info:    Font shape `T1/LinuxLibertineT-TLF/m/it' will be
-(Font)              scaled to size 9.0pt on input line 150.
 
 Underfull \vbox (badness 1360) has occurred while \output is active []
 
  [1.1{/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/libertine/lbtn_25tcsq.enc}{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/libertine/lbtn_76gpa5.enc}
 
-{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/libertine/lbtn_nh77jq.enc}{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/libertine/lbtn_oexx6f.enc}{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/inconsolata/i4-t1-4.enc}{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/libertine/lbtn_7grukw.enc}]
-Underfull \vbox (badness 1990) has occurred while \output is active []
-
- (./figures/pipeline.tex
+{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/libertine/lbtn_nh77jq.enc}{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/libertine/lbtn_oexx6f.enc}{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/libertine/lbtn_7grukw.enc}{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/inconsolata/i4-t1-4.enc}] (./figures/pipeline.tex
 LaTeX Font Info:    Font shape `T1/LinuxLibertineT-TLF/m/n' will be
 (Font)              scaled to size 6.0pt on input line 27.
 LaTeX Font Info:    Font shape `T1/zi4/m/n' will be
 (Font)              scaled to size 6.0pt on input line 27.
 )
 
-Class acmart Warning: A possible image without description on input line 271.
+Class acmart Warning: A possible image without description on input line 267.
 
 LaTeX Font Info:    Font shape `T1/LinuxBiolinumT-TLF/m/n' will be
-(Font)              scaled to size 7.0pt on input line 298.
+(Font)              scaled to size 7.0pt on input line 303.
 [2.2]
-Underfull \hbox (badness 1997) in paragraph at lines 309--321
+Underfull \hbox (badness 1997) in paragraph at lines 303--315
 \T1/zi4/m/n/9 REFERENCE_SUPPRESSED\T1/LinuxLibertineT-TLF/m/n/9 (+20) , and \T1/zi4/m/n/9 DATE_SUPPRESSED\T1/LinuxLibertineT-TLF/m/n/9 (+20) , some-
  []
 
@@ -1111,136 +1108,127 @@ Underfull \hbox (badness 1997) in paragraph at lines 309--321
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
 LaTeX Font Info:    Font shape `T1/LinuxLibertineT-TLF/b/it' will be
-(Font)              scaled to size 9.0pt on input line 345.
+(Font)              scaled to size 9.0pt on input line 339.
 LaTeX Font Info:    Font shape `T1/zi4/b/n' will be
-(Font)              scaled to size 9.0pt on input line 345.
+(Font)              scaled to size 9.0pt on input line 339.
 LaTeX Font Info:    Font shape `T1/LinuxLibertineT-TLF/m/n' will be
-(Font)              scaled to size 8.0pt on input line 347.
+(Font)              scaled to size 8.0pt on input line 341.
 LaTeX Font Info:    Font shape `OT1/LinuxLibertineT-TLF/m/n' will be
-(Font)              scaled to size 8.0pt on input line 348.
+(Font)              scaled to size 8.0pt on input line 342.
 LaTeX Font Info:    Font shape `OT1/LinuxLibertineT-TLF/m/n' will be
-(Font)              scaled to size 6.0pt on input line 348.
+(Font)              scaled to size 6.0pt on input line 342.
 LaTeX Font Info:    Font shape `OML/nxlmi/m/it' will be
-(Font)              scaled to size 8.0pt on input line 348.
+(Font)              scaled to size 8.0pt on input line 342.
 LaTeX Font Info:    Font shape `OML/nxlmi/m/it' will be
-(Font)              scaled to size 6.0pt on input line 348.
+(Font)              scaled to size 6.0pt on input line 342.
 LaTeX Font Info:    Font shape `LMS/ntxsy/m/n' will be
-(Font)              scaled to size 8.0pt on input line 348.
+(Font)              scaled to size 8.0pt on input line 342.
 LaTeX Font Info:    Font shape `LMS/ntxsy/m/n' will be
-(Font)              scaled to size 6.0pt on input line 348.
+(Font)              scaled to size 6.0pt on input line 342.
 LaTeX Font Info:    Font shape `LMX/ntxexx/m/n' will be
-(Font)              scaled to size 8.0pt on input line 348.
+(Font)              scaled to size 8.0pt on input line 342.
 LaTeX Font Info:    Font shape `LMX/ntxexx/m/n' will be
-(Font)              scaled to size 6.0pt on input line 348.
+(Font)              scaled to size 6.0pt on input line 342.
 LaTeX Font Info:    Font shape `U/ntxmia/m/it' will be
-(Font)              scaled to size 8.0pt on input line 348.
+(Font)              scaled to size 8.0pt on input line 342.
 LaTeX Font Info:    Font shape `U/ntxmia/m/it' will be
-(Font)              scaled to size 6.0pt on input line 348.
+(Font)              scaled to size 6.0pt on input line 342.
 LaTeX Font Info:    Font shape `U/ntxsym/m/n' will be
-(Font)              scaled to size 8.0pt on input line 348.
+(Font)              scaled to size 8.0pt on input line 342.
 LaTeX Font Info:    Font shape `U/ntxsym/m/n' will be
-(Font)              scaled to size 6.0pt on input line 348.
+(Font)              scaled to size 6.0pt on input line 342.
 LaTeX Font Info:    Font shape `U/ntxsyc/m/n' will be
-(Font)              scaled to size 8.0pt on input line 348.
+(Font)              scaled to size 8.0pt on input line 342.
 LaTeX Font Info:    Font shape `U/ntxsyc/m/n' will be
-(Font)              scaled to size 6.0pt on input line 348.
+(Font)              scaled to size 6.0pt on input line 342.
 LaTeX Font Info:    Font shape `U/ntxexa/m/n' will be
-(Font)              scaled to size 8.0pt on input line 348.
+(Font)              scaled to size 8.0pt on input line 342.
 LaTeX Font Info:    Font shape `U/ntxexa/m/n' will be
-(Font)              scaled to size 6.0pt on input line 348.
+(Font)              scaled to size 6.0pt on input line 342.
 LaTeX Font Info:    Font shape `T1/LinuxLibertineT-TLF/b/n' will be
-(Font)              scaled to size 8.0pt on input line 377.
+(Font)              scaled to size 8.0pt on input line 371.
 LaTeX Font Info:    Font shape `T1/zi4/m/n' will be
-(Font)              scaled to size 8.0pt on input line 377.
+(Font)              scaled to size 8.0pt on input line 371.
 
 
-Class acmart Warning: A possible image without description on input line 381.
+Class acmart Warning: A possible image without description on input line 375.
 
-
-Underfull \vbox (badness 4582) has occurred while \output is active []
-
- [3.3{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/libertine/lbtn_ki75ao.enc}]
-Underfull \vbox (badness 1028) has occurred while \output is active []
-
- [4.4]
+[3.3{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/libertine/lbtn_ki75ao.enc}] [4.4]
 LaTeX Font Info:    Font shape `OT1/LinuxLibertineT-TLF/m/n' will be
-(Font)              scaled to size 10.95pt on input line 625.
+(Font)              scaled to size 10.95pt on input line 613.
 LaTeX Font Info:    Font shape `OT1/LinuxLibertineT-TLF/m/n' will be
-(Font)              scaled to size 6.1pt on input line 625.
+(Font)              scaled to size 6.1pt on input line 613.
 LaTeX Font Info:    Font shape `OML/nxlmi/m/it' will be
-(Font)              scaled to size 10.95pt on input line 625.
+(Font)              scaled to size 10.95pt on input line 613.
 LaTeX Font Info:    Font shape `OML/nxlmi/m/it' will be
-(Font)              scaled to size 6.1pt on input line 625.
+(Font)              scaled to size 6.1pt on input line 613.
 LaTeX Font Info:    Font shape `LMS/ntxsy/m/n' will be
-(Font)              scaled to size 10.95pt on input line 625.
+(Font)              scaled to size 10.95pt on input line 613.
 LaTeX Font Info:    Font shape `LMS/ntxsy/m/n' will be
-(Font)              scaled to size 6.1pt on input line 625.
+(Font)              scaled to size 6.1pt on input line 613.
 LaTeX Font Info:    Font shape `LMX/ntxexx/m/n' will be
-(Font)              scaled to size 10.95pt on input line 625.
+(Font)              scaled to size 10.95pt on input line 613.
 LaTeX Font Info:    Font shape `LMX/ntxexx/m/n' will be
-(Font)              scaled to size 6.1pt on input line 625.
+(Font)              scaled to size 6.1pt on input line 613.
 LaTeX Font Info:    Font shape `U/ntxmia/m/it' will be
-(Font)              scaled to size 10.95pt on input line 625.
+(Font)              scaled to size 10.95pt on input line 613.
 LaTeX Font Info:    Font shape `U/ntxmia/m/it' will be
-(Font)              scaled to size 6.1pt on input line 625.
+(Font)              scaled to size 6.1pt on input line 613.
 LaTeX Font Info:    Font shape `U/ntxsym/m/n' will be
-(Font)              scaled to size 10.95pt on input line 625.
+(Font)              scaled to size 10.95pt on input line 613.
 LaTeX Font Info:    Font shape `U/ntxsym/m/n' will be
-(Font)              scaled to size 6.1pt on input line 625.
+(Font)              scaled to size 6.1pt on input line 613.
 LaTeX Font Info:    Font shape `U/ntxsyc/m/n' will be
-(Font)              scaled to size 10.95pt on input line 625.
+(Font)              scaled to size 10.95pt on input line 613.
 LaTeX Font Info:    Font shape `U/ntxsyc/m/n' will be
-(Font)              scaled to size 6.1pt on input line 625.
+(Font)              scaled to size 6.1pt on input line 613.
 LaTeX Font Info:    Font shape `U/ntxexa/m/n' will be
-(Font)              scaled to size 10.95pt on input line 625.
+(Font)              scaled to size 10.95pt on input line 613.
 LaTeX Font Info:    Font shape `U/ntxexa/m/n' will be
-(Font)              scaled to size 6.1pt on input line 625.
+(Font)              scaled to size 6.1pt on input line 613.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 625.
+(hyperref)                removing `math shift' on input line 613.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 625.
+(hyperref)                removing `math shift' on input line 613.
 
-
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [5.5]
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
+[5.5]
 LaTeX Font Info:    Font shape `T1/LinuxLibertineT-TLF/m/it' will be
-(Font)              scaled to size 8.0pt on input line 776.
-<figures/f1_vs_k.pdf, id=270, 239.14156pt x 166.17636pt>
+(Font)              scaled to size 8.0pt on input line 710.
+<figures/f1_vs_k.pdf, id=259, 239.14156pt x 166.17636pt>
 File: figures/f1_vs_k.pdf Graphic file (type pdf)
 <use figures/f1_vs_k.pdf>
-Package pdftex.def Info: figures/f1_vs_k.pdf  used on input line 791.
+Package pdftex.def Info: figures/f1_vs_k.pdf  used on input line 725.
 (pdftex.def)             Requested size: 241.14749pt x 167.568pt.
 
 
-Class acmart Warning: A possible image without description on input line 796.
+Class acmart Warning: A possible image without description on input line 730.
 
-[6.6]
-<figures/recall_at_n.pdf, id=286, 239.05122pt x 166.33705pt>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+<figures/recall_at_n.pdf, id=263, 239.05122pt x 166.33705pt>
 File: figures/recall_at_n.pdf Graphic file (type pdf)
 <use figures/recall_at_n.pdf>
-Package pdftex.def Info: figures/recall_at_n.pdf  used on input line 833.
+Package pdftex.def Info: figures/recall_at_n.pdf  used on input line 767.
 (pdftex.def)             Requested size: 241.14749pt x 167.79604pt.
 
 
-Class acmart Warning: A possible image without description on input line 837.
+Class acmart Warning: A possible image without description on input line 771.
 
-[7.7 <./figures/f1_vs_k.pdf> <./figures/recall_at_n.pdf>]
+[6.6 <./figures/f1_vs_k.pdf>] [7.7 <./figures/recall_at_n.pdf>]
+Underfull \vbox (badness 3219) has occurred while \output is active []
+
+
+Underfull \vbox (badness 1721) has occurred while \output is active []
+
+ [8.8]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [8.8] [9.9]
-Underfull \vbox (badness 1546) has occurred while \output is active []
-
-
-Underfull \vbox (badness 3049) has occurred while \output is active []
-
- [10.10] (./paper.bbl
+ [9.9] (./paper.bbl
 LaTeX Font Info:    Font shape `T1/LinuxLibertineT-TLF/m/it' will be
 (Font)              scaled to size 7.0pt on input line 54.
 LaTeX Info: Redefining \tempurl on input line 152.
@@ -1248,6 +1236,9 @@ LaTeX Info: Redefining \tempurl on input line 164.
 LaTeX Info: Redefining \tempurl on input line 176.
 LaTeX Info: Redefining \tempurl on input line 188.
 LaTeX Info: Redefining \tempurl on input line 207.
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
 LaTeX Info: Redefining \tempurl on input line 236.
 LaTeX Info: Redefining \tempurl on input line 256.
 )
@@ -1264,27 +1255,29 @@ Package balance Warning: You have called \balance in second column
 File: se-pdfdoc.def 2019/11/29 v1.12 stringenc: PDFDocEncoding
 ) (/usr/local/texlive/2026/texmf-dist/tex/generic/stringenc/se-utf8.def
 File: se-utf8.def 2019/11/29 v1.12 stringenc: UTF-8
-) [11.11] (./paper.aux)
+) [10.10
+
+] (./paper.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
 Package rerunfilecheck Info: File `paper.out' has not changed.
-(rerunfilecheck)             Checksum: 357DF0881E04ACC16D87AEAD1A88BB3E;5060.
+(rerunfilecheck)             Checksum: 93AFEA7F3F742D135BDCF86E7260B97A;5060.
  ) 
 Here is how much of TeX's memory you used:
- 32344 strings out of 467525
- 589809 string characters out of 5418982
- 1055471 words of memory out of 5000000
- 59807 multiletter control sequences out of 15000+600000
- 842514 words of font info for 535 fonts, out of 8000000 for 9000
+ 32337 strings out of 467525
+ 589724 string characters out of 5418982
+ 1054112 words of memory out of 5000000
+ 59806 multiletter control sequences out of 15000+600000
+ 842389 words of font info for 535 fonts, out of 8000000 for 9000
  1302 hyphenation exceptions out of 8191
  90i,13n,131p,1114b,925s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/inconsolata/Inconsolata-zi4b.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/inconsolata/Inconsolata-zi4r.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/newtx/LibertineMathMI.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/newtx/LibertineMathMI5.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/newtx/LibertineMathMI7.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/newtx/LibertineMathRM.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinBiolinumT.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinBiolinumTB.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinBiolinumTI.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinLibertineT.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinLibertineTB.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinLibertineTBI.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/libertine/LinLibertineTI.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/newtx/NewTXMI.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/newtx/txexs.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/newtx/txmiaX.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/newtx/txsys.pfb>
-Output written on paper.pdf (11 pages, 638826 bytes).
+Output written on paper.pdf (10 pages, 631555 bytes).
 PDF statistics:
- 557 PDF objects out of 1000 (max. 8388607)
- 424 compressed objects within 5 object streams
- 111 named destinations out of 1000 (max. 500000)
+ 536 PDF objects out of 1000 (max. 8388607)
+ 404 compressed objects within 5 object streams
+ 105 named destinations out of 1000 (max. 500000)
  104719 words of extra memory for PDF output out of 106986 (max. 10000000)
 

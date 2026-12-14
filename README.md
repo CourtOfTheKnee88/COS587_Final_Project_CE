@@ -8,7 +8,6 @@ A corpus composed of Federal Court of Canada case laws will be provided. The pro
 
 There should be no human intervention at any stage, including modifications to your retrieval system motivated by an inspection of the test queries. You won't have access to the test labels before you submit your runs. [Task 1](https://coliee.org/COLIEE2026/tasks/task1)
 
-
 ## Reproducing the Experiments
 
 All commands below should be run from the root of the
@@ -130,12 +129,12 @@ into 1,600 training queries and 401 validation queries.
 The training queries are further divided for the neural
 experiments:
 
-| Partition | Queries | Purpose |
-|---|---:|---|
-| B2 training | 1,120 | Cross-encoder fine-tuning |
-| B4 training | 480 | Fusion model training |
-| Validation | 401 | Model comparison and early stopping |
-| Official test | 400 | Final evaluation |
+| Partition     | Queries | Purpose                             |
+| ------------- | ------: | ----------------------------------- |
+| B2 training   |   1,120 | Cross-encoder fine-tuning           |
+| B4 training   |     480 | Fusion model training               |
+| Validation    |     401 | Model comparison and early stopping |
+| Official test |     400 | Final evaluation                    |
 
 The fixed query IDs are stored in:
 
@@ -354,9 +353,6 @@ The evaluation script reports micro precision, recall,
 F1, Recall@100, and paired significance tests when a
 comparison ranking is supplied.
 
-
-
-
 ### 11. B4: Learning-to-Rank Fusion
 
 B4 combines BM25 scores, cross-encoder scores, LLM
@@ -378,20 +374,20 @@ This generates the neural features for fusion training.
 
 #### Fusion Features
 
-| Feature | Description |
-|---|---|
-| bm25_score | Original BM25 score |
-| bm25_rank | Original BM25 rank |
-| qld_score | Reserved feature, unused |
-| cross_encoder_score | Fine-tuned cross-encoder score |
-| llm_score | Binary LLM relevance judgment |
-| llm_judged | Whether the candidate was judged |
-| llm_valid | Whether the judgment was valid |
-| query_length | Query length in words |
-| document_length | Candidate length in words |
-| paragraph_count | Number of candidate paragraphs |
-| query_placeholder_count | Query citation placeholders |
-| document_placeholder_count | Candidate citation placeholders |
+| Feature                    | Description                      |
+| -------------------------- | -------------------------------- |
+| bm25_score                 | Original BM25 score              |
+| bm25_rank                  | Original BM25 rank               |
+| qld_score                  | Reserved feature, unused         |
+| cross_encoder_score        | Fine-tuned cross-encoder score   |
+| llm_score                  | Binary LLM relevance judgment    |
+| llm_judged                 | Whether the candidate was judged |
+| llm_valid                  | Whether the judgment was valid   |
+| query_length               | Query length in words            |
+| document_length            | Candidate length in words        |
+| paragraph_count            | Number of candidate paragraphs   |
+| query_placeholder_count    | Query citation placeholders      |
+| document_placeholder_count | Candidate citation placeholders  |
 
 Missing neural scores are represented as missing values
 rather than zero. QLD was not implemented, so its
@@ -401,12 +397,12 @@ feature column contains only missing values.
 
 Four fusion configurations are evaluated:
 
-| Configuration | Cross-Encoder | LLM | Traditional |
-|---|---|---|---|
-| full | Yes | Yes | Yes |
-| no_cross_encoder | No | Yes | Yes |
-| no_llm | Yes | No | Yes |
-| traditional_only | No | No | Yes |
+| Configuration    | Cross-Encoder | LLM | Traditional |
+| ---------------- | ------------- | --- | ----------- |
+| full             | Yes           | Yes | Yes         |
+| no_cross_encoder | No            | Yes | Yes         |
+| no_llm           | Yes           | No  | Yes         |
+| traditional_only | No            | No  | Yes         |
 
 All configurations use the same candidate pools,
 query splits, hyperparameters, and random seed.
@@ -420,34 +416,33 @@ This script constructs features, trains all four
 configurations, generates validation rankings,
 evaluates results, and performs significance tests.
 
-| LightGBM Parameter | Value |
-|---|---|
-| Objective | LambdaRank |
-| Maximum iterations | 200 |
-| Learning rate | 0.05 |
-| Number of leaves | 15 |
-| Minimum child samples | 20 |
-| Early stopping rounds | 20 |
-| CPU threads | 4 |
-| Random seed | 59284107 |
+| LightGBM Parameter    | Value      |
+| --------------------- | ---------- |
+| Objective             | LambdaRank |
+| Maximum iterations    | 200        |
+| Learning rate         | 0.05       |
+| Number of leaves      | 15         |
+| Minimum child samples | 20         |
+| Early stopping rounds | 20         |
+| CPU threads           | 4          |
+| Random seed           | 59284107   |
 
 Early stopping uses validation NDCG@10.
 
 Models are saved under models/fusion_overnight/.
 Results are saved under runs/fusion_overnight/.
 
-
 ### 13. Validation Results
 
 Results on 401 validation queries at cutoff five:
 
-| Method | P@5 | R@5 | F1@5 | Recall@100 |
-|---|---:|---:|---:|---:|
-| B0: BM25 | 0.1446 | 0.1729 | 0.1575 | 0.5575 |
-| B1: Pretrained cross-encoder | 0.0873 | 0.1044 | 0.0951 | 0.5575 |
-| B2: Fine-tuned cross-encoder | 0.0180 | 0.0215 | 0.0196 | 0.5575 |
-| B3: Zero-shot LLM judge | 0.1471 | 0.1759 | 0.1602 | 0.3411 |
-| B4: Full fusion | 0.1531 | 0.1831 | 0.1668 | 0.5575 |
+| Method                       |    P@5 |    R@5 |   F1@5 | Recall@100 |
+| ---------------------------- | -----: | -----: | -----: | ---------: |
+| B0: BM25                     | 0.1446 | 0.1729 | 0.1575 |     0.5575 |
+| B1: Pretrained cross-encoder | 0.0873 | 0.1044 | 0.0951 |     0.5575 |
+| B2: Fine-tuned cross-encoder | 0.0180 | 0.0215 | 0.0196 |     0.5575 |
+| B3: Zero-shot LLM judge      | 0.1471 | 0.1759 | 0.1602 |     0.3411 |
+| B4: Full fusion              | 0.1531 | 0.1831 | 0.1668 |     0.5575 |
 
 B3 has lower Recall@100 because its standalone
 ranking is restricted to valid judgments from the
@@ -455,12 +450,12 @@ top 20 BM25 candidates.
 
 #### Ablation Results
 
-| Configuration | F1@5 | Recall@100 | NDCG@10 |
-|---|---:|---:|---:|
-| Full fusion | 0.1668 | 0.5575 | 0.2705 |
-| Without cross-encoder | 0.1700 | 0.5575 | 0.2675 |
-| Without LLM | 0.1635 | 0.5575 | 0.2678 |
-| Traditional features only | 0.1640 | 0.5575 | 0.2684 |
+| Configuration             |   F1@5 | Recall@100 | NDCG@10 |
+| ------------------------- | -----: | ---------: | ------: |
+| Full fusion               | 0.1668 |     0.5575 |  0.2705 |
+| Without cross-encoder     | 0.1700 |     0.5575 |  0.2675 |
+| Without LLM               | 0.1635 |     0.5575 |  0.2678 |
+| Traditional features only | 0.1640 |     0.5575 |  0.2684 |
 
 Full fusion improves F1 over BM25 at the nominal
 significance threshold of 0.05 (p = 0.0325).
@@ -472,7 +467,6 @@ and validation was also used for fusion early stopping.
 
 Detailed results are available in
 runs/fusion_overnight/ablation_results.csv.
-
 
 ### 14. Official Test Evaluation
 
@@ -501,7 +495,6 @@ Generate neural scores and unlabeled fusion features:
 
 Test relevance judgments are not required for inference.
 Final rankings must be frozen before evaluation.
-
 
 Generate the final ranking using the frozen full fusion model:
 
@@ -577,7 +570,6 @@ The following outlines each team member's contributions to the project thus far.
 - Helped improve code organization, maintainability, and consistency through GitHub pull request reviews.
 - Researched related work on COLIEE legal case retrieval and contributed to the midpoint review paper.
 
-
 - Implemented citation-context extraction, French filtering, and case year estimation.
 - Implemented BM25 retrieval, citation-context query modes, and year filtering.
 - Developed query splits, evaluation metrics, and statistical significance tests.
@@ -593,7 +585,6 @@ The following outlines each team member's contributions to the project thus far.
 - Addressed code review feedback and updated the tokenizer and indexer to improve functionality and consistency.
 - Tested and validated the tokenizer and indexer using sample text, a smaller test collection, and the full COLIEE dataset.
 - Contributed to the midpoint review paper, including methodology, implementation details, and preliminary testing results.
-
 
 - Implemented pretrained cross-encoder reranking and lexical pair selection.
 - Developed the COLIEE data adapter and hard-negative training pair generation.
@@ -618,6 +609,7 @@ The following outlines each team member's contributions to the project thus far.
 ## AI Usage Disclosure
 
 ### Esther Greene
+
 **Tool used:** OpenAI ChatGPT
 
 - Research planning and experimental design.
@@ -628,4 +620,13 @@ AI-generated code was reviewed and tested. All reported results
 were obtained through actual experiments.
 
 ### Courtney Jackson
-[AI usage statement to be provided.]
+
+**Tool used:** Claude Opus 5.5
+
+- Helped research preprocesing pipeline
+- Helped research model implementation
+- Used to help modify code and create some scripts as well as debugging
+- Was a review tool for spell checking, grammer, writing follow, formatting figures and tables.
+
+The AI-generated code and modifications were all throughly reviewed and tested. No results were
+Ai creations, data was all obtained through experiments.
