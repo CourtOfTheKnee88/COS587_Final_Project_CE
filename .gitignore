@@ -1,9 +1,23 @@
-# Git ignore file
-# Data
+
+# Dataset and generated data
 data/raw
 data/processed*/
-/data
+/data/
 
 # Python cache files
 __pycache__/
 *.pyc
+.pytest_cache/
+
+# Generated model checkpoints
+/models/
+
+# Experiment logs
+/logs/
+*.log
+
+# Temporary pilot experiments
+/runs/pilot/
+
+# Notebook checkpoints
+.ipynb_checkpoints/

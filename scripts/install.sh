@@ -16,7 +16,7 @@ ENV_NAME="COS587-FINAL"
 PYTHON_VERSION="3.8"
 MIN_NODE_MAJOR=22                       # Vite 8 needs a recent Node.js
 CONDA_INSTALL_DIR="$HOME/miniforge3"    # used only if no conda is found
-SHARED_DATA="/mnt/netstore1_datasets/IR26"
+SHARED_DATA="${COLIEE_DATA_DIR:-$HOME/COLIEE2026/raw}"
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
@@ -116,17 +116,24 @@ else
     NODE_INSTALLED=true
 fi
 
+
 # ---- Data ----
 echo "=== Checking data ==="
-if [ -e data/raw ]; then
-    echo "Found data/raw."
-elif [ -d "$SHARED_DATA" ]; then
+
+if [ -e data/raw ] || [ -L data/raw ]; then
+    echo "Found existing data/raw."
+elif [ -d "$SHARED_DATA/task1_train_files_2026/cases" ]; then
     mkdir -p data
     ln -s "$SHARED_DATA" data/raw
     echo "Linked data/raw -> $SHARED_DATA"
+fi
+
+if [ -d data/raw/task1_train_files_2026/cases ] &&
+   [ -f data/raw/task1_train_files_2026/clean_task1_train_labels_2026.json ]; then
+    echo "COLIEE 2026 training dataset found."
 else
-    echo "WARNING: data/raw was not found. Put the dataset there (JSON Files/, query files," >&2
-    echo "and QREL files) before running scripts/run.sh." >&2
+    echo "WARNING: COLIEE 2026 training data not found." >&2
+    echo "Configure COLIEE_DATA_DIR or place the dataset under data/raw." >&2
 fi
 
 echo "=== INSTALLATION COMPLETE ==="

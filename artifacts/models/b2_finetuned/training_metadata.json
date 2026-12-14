@@ -1,0 +1,13 @@
+{
+    "base_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "epochs": 1,
+    "batch_size": 32,
+    "learning_rate": 2e-05,
+    "training_examples": 107947,
+    "training_steps": 3374,
+    "warmup_steps": 338,
+    "max_length": 512,
+    "seed": 59284107,
+    "device": "cuda",
+    "training_time_seconds": 237.4160704612732
+}

@@ -1,44 +1,48 @@
-PROCESSED="data/processed"
-RAW="data/raw
 
-set -e  # Exit on any error
+#!/usr/bin/env bash
 
-echo "======================================"
-echo "COS587 Final Project Script"
-echo "======================================"
-echo ""
+set -euo pipefail
 
-# Check for conda
-if ! command -v conda &> /dev/null; then
-    echo "Error: conda not found. Please install Anaconda or Miniconda."
-    exit 1
-fi
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-eval "$(conda shell.bash hook)"
-conda activate COS587-FINAL
+case "${1:-help}" in
 
-echo "Installing dependencies..."
-pip install -r requirements.txt
+    prepare)
+        python scripts/build_collections.py \
+            --splits train \
+            --workers 8
 
-echo "======================================"
-echo "Preforming Preprocessing Steps"
-echo "======================================"
+        python -m src.index.index \
+            --corpus data/processed/coliee_corpus.jsonl \
+            --out data/processed/coliee_index.json
+        ;;
 
-echo "Building the Collection"
-python scripts/build_collections.py
-wait
+    neural-fusion-train)
+        bash scripts/run_overnight_neural.sh
+        ;;
 
-echo "Building the index"
-python src/index/index.py
-wait
+    fusion)
+        bash scripts/run_overnight_fusion.sh
+        ;;
 
-echo "======================================"
-echo "Running BM25"
-echo "======================================"
+    help|--help|-h)
+        echo "COS587 Final Project"
+        echo ""
+        echo "Activate the COS587-FINAL environment first."
+        echo "See README.md for prerequisites and reproduction steps."
+        echo ""
+        echo "Available commands:"
+        echo "  bash scripts/run.sh prepare"
+        echo "  bash scripts/run.sh neural-fusion-train"
+        echo "  bash scripts/run.sh fusion"
+        echo ""
+        echo "Running without arguments does not execute experiments."
+        ;;
 
-echo "======================================"
-echo "Running Re-ranker"
-echo "======================================"
+    *)
+        echo "Unknown command: $1" >&2
+        echo "Run bash scripts/run.sh --help for usage." >&2
+        exit 1
+        ;;
 
-
-
+esac

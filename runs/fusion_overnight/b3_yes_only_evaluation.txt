@@ -1,0 +1,4 @@
+warning: 120 of 401 queries have no results in the run
+b3_yes_only_val.run  (401 val queries)
+  k=20:  P=0.1466  R=0.0930  F1=0.1138
+  Recall@100: 0.0930
