@@ -503,6 +503,53 @@ Test relevance judgments are not required for inference.
 Final rankings must be frozen before evaluation.
 
 
+Generate the final ranking using the frozen full fusion model:
+
+```bash
+mkdir -p runs/fusion_test
+
+python -m scripts.rerank_fusion \
+    --features runs/neural_test/test_fusion_features.jsonl \
+    --model artifacts/models/fusion/full/fusion_model.txt \
+    --output runs/fusion_test/full.run \
+    --tag b4_full_test
+```
+
+Record the checksums of the final ranking, baseline ranking,
+and fusion model before accessing the test relevance judgments:
+
+```bash
+sha256sum \
+    runs/fusion_test/full.run \
+    runs/bm25_contexts_sum_year_test.run \
+    artifacts/models/fusion/full/fusion_model.txt \
+    > runs/fusion_test/frozen_rankings.sha256
+```
+
+Place the official test relevance judgments at:
+
+    data/raw/task1_test_labels_2026.json
+
+Evaluate the frozen fusion ranking and compare it against
+the citation-context BM25 baseline:
+
+```bash
+sha256sum -c runs/fusion_test/frozen_rankings.sha256
+
+python scripts/eval.py \
+    --run runs/fusion_test/full.run \
+    --queries test \
+    --k 5 \
+    --depth 100 \
+    --compare runs/bm25_contexts_sum_year_test.run \
+    --trials 10000 \
+    --seed 0
+```
+
+The cutoff, candidate retrieval parameters, neural models,
+and fusion model are fixed before test evaluation.
+No parameters are selected using the official test labels.
+
 ### 15. Reproducibility Notes
 
 - Experiments used a university Linux server and NVIDIA RTX A5000 GPU.
