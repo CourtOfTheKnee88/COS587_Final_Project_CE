@@ -1,0 +1,13 @@
+feature,split_importance,gain_importance
+bm25_rank,112,12421.37659740448
+document_placeholder_count,107,1842.760458946228
+paragraph_count,35,642.6174478530884
+bm25_score,41,466.10118865966797
+document_length,29,463.6464900970459
+query_length,22,282.97047996520996
+llm_score,21,274.49557876586914
+query_placeholder_count,25,262.76496982574463
+qld_score,0,0.0
+cross_encoder_score,0,0.0
+llm_judged,0,0.0
+llm_valid,0,0.0

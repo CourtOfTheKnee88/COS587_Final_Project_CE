@@ -78,6 +78,19 @@ def load_labels(path):
 
     return cleaned
 
+def load_unlabeled_queries(path):
+    with open(path, "r", encoding="utf-8") as file:
+        queries = json.load(file)
+
+    if not isinstance(queries, dict):
+        raise ValueError("Expected a JSON dictionary of query IDs.")
+
+    query_ids = {str(qid): [] for qid in queries}
+
+    print(f"Loaded {len(query_ids)} unlabeled queries.")
+
+    return query_ids
+
 def mark_queries(cases, labels):
     missing_queries = set(labels) - set(cases)
 
@@ -118,7 +131,7 @@ def write_qrels(labels, output_path):
     print(f"Saved {count} positive relevance judgments.")
     print(f"Qrels saved to: {output_path}")
 
-def summarize(cases, labels):
+def summarize(cases, labels, labeled=True):
     paragraph_count = sum(len(case["paragraphs"])
         for case in cases.values()
     )
@@ -144,9 +157,13 @@ def summarize(cases, labels):
     print(f"Total cases: {len(cases)}")
     print(f"Total paragraphs: {paragraph_count}")
     print(f"Total citation contexts: {context_count}")
-    print(f"Labeled queries: {len(labels)}")
+    print(f"Total queries: {len(labels)}")
     print(f"Queries requiring fallback: {fallback_queries}")
-    print(f"Missing relevant case IDs: {len(missing_relevant)}")
+
+    if labeled:
+        print(f"Missing relevant case IDs: {len(missing_relevant)}")
+    else:
+        print("Relevance judgments: not loaded")
 
     if missing_relevant:
         print(
@@ -156,27 +173,53 @@ def summarize(cases, labels):
         print("Examples:", sorted(missing_relevant)[:5])
 
 def main():
-    parser = argparse.ArgumentParser(description="Adapt COLIEE data for neural reranking.")
+    parser = argparse.ArgumentParser(
+        description="Adapt COLIEE data for neural reranking."
+    )
 
     parser.add_argument("--corpus", required=True)
     parser.add_argument("--contexts", required=True)
-    parser.add_argument("--labels", required=True)
+
+    query_source = parser.add_mutually_exclusive_group(
+        required=True
+    )
+
+    query_source.add_argument("--labels")
+    query_source.add_argument("--query-ids")
+
     parser.add_argument("--output-corpus", required=True)
-    parser.add_argument("--output-qrels", required=True)
+    parser.add_argument("--output-qrels")
 
     args = parser.parse_args()
+
+    if args.labels and not args.output_qrels:
+        parser.error("--labels requires --output-qrels")
+
+    if args.query_ids and args.output_qrels:
+        parser.error(
+            "--output-qrels cannot be used with unlabeled queries"
+        )
+
     cases = load_paragraphs(args.corpus)
 
     load_citation_contexts(args.contexts, cases)
 
-    labels = load_labels(args.labels)
+    if args.labels:
+        labels = load_labels(args.labels)
+        labeled = True
+    else:
+        labels = load_unlabeled_queries(args.query_ids)
+        labeled = False
 
     mark_queries(cases, labels)
-    summarize(cases, labels)
+    summarize(cases, labels, labeled=labeled)
     write_corpus(cases, args.output_corpus)
-    write_qrels(labels, args.output_qrels)
+
+    if labeled:
+        write_qrels(labels, args.output_qrels)
 
     print("\nDATA ADAPTATION COMPLETE.")
+
 
 if __name__ == "__main__":
     main()

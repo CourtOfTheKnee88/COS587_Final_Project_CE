@@ -1,0 +1,9 @@
+full.run  (401 val queries)
+  k=5:  P=0.1531  R=0.1831  F1=0.1668
+  Recall@100: 0.5575
+
+Significance: A = full.run  vs  B = traditional_only.run  (401 queries)
+  metric               A       B      A-B  p (rand.)       t p (t-test)
+  F1@5            0.1668  0.1640  +0.0027     0.5131    0.57     0.5685
+  Recall@100      0.5575  0.5575  +0.0000     1.0000    0.00     1.0000
+  randomization: 10000 permutations, seed 0, on the micro metric; t-test: on per-query values

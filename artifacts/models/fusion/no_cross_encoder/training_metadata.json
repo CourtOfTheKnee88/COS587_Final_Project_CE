@@ -1,0 +1,43 @@
+{
+  "objective": "lambdarank",
+  "feature_columns": [
+    "bm25_score",
+    "bm25_rank",
+    "qld_score",
+    "cross_encoder_score",
+    "llm_score",
+    "llm_judged",
+    "llm_valid",
+    "query_length",
+    "document_length",
+    "paragraph_count",
+    "query_placeholder_count",
+    "document_placeholder_count"
+  ],
+  "num_features": 12,
+  "train_rows": 48000,
+  "validation_rows": 40100,
+  "train_queries": 480,
+  "validation_queries": 401,
+  "best_iteration": 28,
+  "best_scores": {
+    "validation": {
+      "ndcg@10": 0.4809688050171837,
+      "ndcg@20": 0.522160571710713,
+      "ndcg@100": 0.5953672508833044
+    }
+  },
+  "training_time_seconds": 0.11169739300385118,
+  "parameters": {
+    "data_dir": "data/fusion_overnight/no_cross_encoder/prepared",
+    "output_dir": "models/fusion_overnight/no_cross_encoder",
+    "n_estimators": 200,
+    "learning_rate": 0.05,
+    "num_leaves": 15,
+    "min_child_samples": 20,
+    "early_stopping_rounds": 20,
+    "n_jobs": 4,
+    "seed": 59284107
+  },
+  "lightgbm_version": "4.5.0"
+}
