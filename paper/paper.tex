@@ -10,7 +10,7 @@
 % To hide every box at once, change \showoutlinetrue to \showoutlinefalse.
 % ---------------------------------------------------------------------------
 \newif\ifshowoutline
-\showoutlinetrue
+\showoutlinefalse
 \definecolor{outlinebg}{RGB}{255,248,220}
 \definecolor{outlinefg}{RGB}{150,110,0}
 \newcommand{\plannote}[2]{%
@@ -45,20 +45,35 @@
   \country{USA}}
 \email{courtney.jackson@maine.edu}
 
+
 \begin{abstract}
-\plannote{Shared, write last}{150--200 words, 5 sentences:
-(1) COLIEE 2026 Task 1: given a Federal Court of Canada query case with its
-citations redacted, retrieve the cases it notices.
-(2) Baseline: a two-stage system modeled on THUIR (COLIEE 2023), BM25 first
-stage plus reranking.
-(3) H1 (Courtney): queries built from the text around the suppressed citations,
-with paragraph max scoring, beat a whole-document BM25 query.
-(4) H2 (Person B): reranking the BM25 top 100 with a cross-encoder fine-tuned
-on COLIEE pairs beats BM25 alone; compare an off-the-shelf cross-encoder and a
-zero-shot LLM judge (Qwen2.5-3B).
-(5) Headline numbers: best micro-F1 on the 400 test queries vs.\ the BM25
-baseline, and Recall@100 gain from H1.}
+COLIEE 2026 Task 1 focuses on retrieving relevant legal
+cases from a collection of Federal Court of Canada
+decisions given a query case with its citations
+redacted. We developed a two-stage retrieval system
+using BM25 for initial candidate retrieval, followed
+by neural reranking and learning-to-rank fusion.
+We investigated whether using the text surrounding
+suppressed citations instead of the full query
+document improves retrieval performance, and whether
+neural reranking provides further improvements over
+BM25. On the 401 validation queries, citation-context
+retrieval improved micro-F1 from 0.1260 to 0.1575
+and Recall@100 from 0.5498 to 0.5575 when using
+the year filter. Neither the pretrained nor the
+fine-tuned cross-encoder improved upon BM25 alone.
+However, a zero-shot LLM judge achieved an F1 of
+0.1602, and a LightGBM fusion model further improved
+F1 to 0.1668. Feature ablation experiments showed
+that the contribution of the neural features was
+not statistically significant, with the fusion model
+relying primarily on traditional retrieval features.
+On the 400 official test queries, the full fusion
+model improved F1 from 0.2752 to 0.2992, an 8.7\%
+relative improvement ($p = 0.0001$), while
+maintaining a Recall@100 of 0.7537.
 \end{abstract}
+
 
 \keywords{information retrieval, legal document retrieval, COLIEE}
 
@@ -89,8 +104,8 @@ computed over all queries \cite{Goebel2025COLIEE}:
 \subsection{About the Dataset}
 \subsubsection{How the Data Is Formatted}
 The COLIEE dataset corpus is a set of plain-text case files. A JSON file holds the
-labels, whose keys are the query cases, each mapped to a list of its noticed cases. 
-The training file has every list filled in, whereas the test file has the lists removed. 
+labels, whose keys are the query cases, each mapped to a list of its noticed cases.
+The training file has every list filled in, whereas the test file has the lists removed.
 The training set has an average of 4.12 noticed cases per query.
 
 COLIEE provides 2,001 labelled training queries and 400 test queries. This
@@ -136,14 +151,17 @@ than using the whole case as one query}. A query case has on average 11.3 such c
 We test this by comparing micro F1 at $k = 5$ and Recall@100 on the validation
 split against the baseline, with and without the year filter.
 
-\plannote{Person B}{\textbf{Hypothesis 2} paragraph, 2--4 sentences in the
-  same style as Hypothesis 1: why a reranker should help (BM25 matches words;
-  a cross-encoder reading a citation context and a candidate paragraph
-  together can match on meaning); the hypothesis (a cross-encoder fine-tuned on
-  COLIEE train pairs, reranking the BM25 top 100, beats BM25 alone on F1@5,
-  while the off-the-shelf MS MARCO model does not); the zero-shot
-  Qwen2.5-3B-Instruct judge as a third comparison; measured on val against the
-  best H1 run with the same significance tests.}
+\textbf{Hypothesis 2.} While BM25 ranks cases based on lexical
+similarity, a cross-encoder reads a query passage and a candidate
+paragraph together, making it so it can identify relationships that
+may not be captured by matching individual terms. We hypothesize
+that a cross-encoder fine-tuned on COLIEE training pairs will
+improve F1 at $k=5$ when reranking the top 100 BM25 candidates,
+while an off-the-shelf cross-encoder trained on general-domain
+data will not. We also investigate whether a zero-shot LLM judge
+can identify relevant legal cases without task-specific training,
+and whether combining neural and lexical scores through learning
+to rank improves retrieval over BM25 alone.
 
 Our contributions are as follows:
 \begin{sloppypar}
@@ -156,11 +174,16 @@ Our contributions are as follows:
   \item A comparison of whole-case and citation-context BM25 queries, with and
     without year filtering, showing that summed citation-context queries raise
     validation F1 at $k=5$ from 0.126 to 0.158 (Hypothesis 1).
-  \item \tbd{Person B: one line on the reranking study (pretrained vs.\
-    fine-tuned cross-encoder, zero-shot LLM judge; Hypothesis 2) and its main
-    result.}
-  \item An evaluation on the 400 official test queries, with test F1 of
-    \tbd{after the single test run}, and an analysis of where each part of the
+  \item A comparison of pretrained and fine-tuned cross-encoders,
+    a zero-shot LLM judge, and a learning-to-rank fusion model.
+    Neither cross-encoder improves upon the lexical first stage.
+    However, combining retrieval scores and document features
+    through LightGBM increases validation F1 from 0.1575 to
+    0.1668. Feature ablation experiments further investigate
+    the contribution of the neural components to this improvement.
+  \item An evaluation on the 400 official test queries, where the full
+    fusion model achieves an F1 of 0.2992 compared with 0.2752 for
+    citation-context BM25, and an analysis of where each part of the
     system helps.
 \end{itemize}
 \end{sloppypar}
@@ -204,19 +227,31 @@ systems shorten or
 summarize the query case before retrieval.
 
 \subsection{Neural and LLM Reranking}
-\plannote{Person B}{One paragraph. Cross-encoders for passage ranking
-  \cite{nogueira2019passage}; MiniLM \cite{wang2020minilm} trained on MS MARCO
-  \cite{bajaj2016msmarco} via Sentence-Transformers \cite{reimers2019sbert}
-  (the model we use); legal-domain models LEGAL-BERT
-  \cite{chalkidis2020legalbert} and SAILER \cite{li2023sailer}; LLMs as
-  zero-shot rerankers \cite{sun2023rankgpt}; COLIEE 2026 fine-tuned LLM
-  rerankers \cite{ngo2026nowj}. All bib entries are already in
-  references.bib.}
+Cross-encoders have been used successfully for passage ranking
+by jointly encoding a query and a candidate passage to produce
+a relevance score \cite{nogueira2019passage}. MiniLM
+\cite{wang2020minilm} provides a smaller transformer architecture
+that reduces the computational cost of this approach. We use
+a MiniLM cross-encoder trained on MS MARCO
+\cite{bajaj2016msmarco}, available through Sentence-Transformers
+\cite{reimers2019sbert}. However, a model trained on general
+search queries may not transfer well to legal case retrieval,
+where relevance depends on legal reasoning and precedent rather
+than general topical similarity. Domain-specific models such as
+LEGAL-BERT \cite{chalkidis2020legalbert} and SAILER
+\cite{li2023sailer} address this problem through legal-domain
+pretraining. Large language models have also been investigated
+as zero-shot rerankers \cite{sun2023rankgpt}, and the winning
+COLIEE 2026 system uses fine-tuned Qwen3 rerankers
+\cite{ngo2026nowj}. Our approach investigates whether smaller,
+more computationally accessible models can provide similar
+benefits when applied to legal case retrieval.
 
 These systems change many parts at once, so it is hard to tell which part
 helps. We isolate two: how the BM25 query is formed from the query case
 (Hypothesis~1), and whether a small, cheap reranker adds anything over that
 first stage, with and without fine-tuning on COLIEE (Hypothesis~2).
+
 
 \section{Methodology}
 \label{sec:method}
@@ -224,13 +259,17 @@ first stage, with and without fine-tuning on COLIEE (Hypothesis~2).
 \begin{figure*}[t]
   \centering
   \input{figures/pipeline.tex}
-  \caption{Our pipeline. Preprocessing builds a French-free paragraph index,
-    citation contexts and an estimated year for every case. Hypothesis~1
-    (blue) compares query forms for the BM25 first stage. Hypothesis~2
-    (orange) reranks the BM25 top 100 with a cross-encoder or an LLM judge.
-    Each ranking is cut to the top $k=5$ and scored with micro P/R/F1.}
+  \caption{Our pipeline. Preprocessing builds a paragraph
+    index, citation contexts and an estimated year for every
+    case. Hypothesis~1 (blue) compares query forms for the
+    BM25 first stage. Hypothesis~2 (orange) evaluates
+    cross-encoder reranking, zero-shot LLM judgments,
+    learning-to-rank fusion and feature ablation.
+    We evaluate micro P/R/F1 at $k=5$, Recall@100
+    and statistical significance.}
   \label{fig:pipeline}
 \end{figure*}
+
 
 Figure~\ref{fig:pipeline} shows the whole system. Each stage writes a file in
 a fixed format (a JSONL corpus, then TREC run files), so every run is scored
@@ -250,7 +289,7 @@ applied in the following order:
     paragraph as well as the paragraph itself.
   \item \textbf{Date extraction.} We extracted each case's date from its header
     section, which we found in about 2,952 files. Where no header date was
-    found, we took the latest year mentioned anywhere in the case. We found 
+    found, we took the latest year mentioned anywhere in the case. We found
     that before applying this rule, 1,665 labelled pairs had the cited case
     dated after the query. After this rule only 322 of the 8,251 labelled pairs
     had dates after the query. At retrieval time we use the year as a filter:
@@ -358,9 +397,11 @@ query case is removed from its own ranking, and the top 100 cases are kept.
 We run the baseline both without and with the year filter; these are the two
 ``Full'' rows of Table~\ref{tab:h1}.
 
-\textbf{Parameter tuning.} We tuned $k_1$ and $b$ by grid search on the 1,600
-train queries only, over $k_1 \in \{0.6, 0.9, 1.2, 1.5\}$ and
-$b \in \{0.3, 0.5, 0.75\}$, and chose the pair with the highest Recall@100.
+\textbf{Parameter tuning.} We tuned $k_1$ and $b$ by grid
+search on the 1,600 training queries only. We tested
+$k_1$ values of 0.6, 0.9, 1.2, and 1.5, and $b$ values
+of 0.3, 0.5, and 0.75. We selected the combination
+with the highest Recall@100.
 The search was run with the contexts\_sum query form and the year filter, and
 the chosen values, $k_1 = 1.5$ and $b = 0.75$, were then used for every run in
 Table~\ref{tab:h1}, so that the query forms differ only in how the query is
@@ -376,6 +417,7 @@ first stage that passes on the top 100 candidates, filtering candidates by
 date, and removing the query case from its own results. Like THUIR's
 validation setup, we evaluate the top five cases per query.
 
+
 \textbf{What we changed or dropped.} THUIR removes every candidate dated after
 the query; we allow a one-year margin because our dates are estimates. THUIR
 reduces each query to the sentences that contain a suppressed citation; our
@@ -383,17 +425,18 @@ baseline keeps the whole case so that Hypothesis~1 can measure what the
 citation contexts add. We index paragraphs and score with MaxP rather than
 indexing whole cases. We dropped the extraction of each case's summary
 section, the TF-IDF and query-likelihood models, the SAILER pretrained model,
-LightGBM learning to rank over these features, and the dynamic score cutoff.
-These parts need pretraining compute and a larger feature set, and leaving
-them out keeps the system small enough to isolate the effect of the query
-form. Hypothesis~2 tests a neural reranker separately.
+LightGBM learning to rank over these features, and the dynamic score cutoff
+from our lexical baseline. Leaving these components out of the lexical
+baseline allows us to isolate the effect of the query form.
+Hypothesis~2 separately investigates cross-encoder reranking, zero-shot
+LLM judgments, and a LightGBM fusion model using our own feature set.
 
 \subsection{H1: Citation-Context Queries and Paragraph Max Scoring}
 \subsubsection{Hypothesis} A query built solely from the passages around
 suppressed citations, and matched against candidates paragraph by paragraph,
 will raise first-stage Recall@100 and final micro F1 over the baseline.
 
-\subsubsection{Three Query Forms} To achieve our goal we tested three 
+\subsubsection{Three Query Forms} To achieve our goal we tested three
 different query forms.
 
 \begin{itemize}
@@ -431,50 +474,264 @@ the standard TREC run format. This serves as the candidate set for our second
 hypothesis.
 
 \subsection{H2: Neural/LLM Reranking Fused with BM25}
-\plannote{Person B}{
-\begin{itemize}
-  \item State H2 as one testable sentence (fine-tuned cross-encoder beats the
-    best BM25 run on F1@5; the off-the-shelf one does not).
-  \item Candidates: which BM25 run is reranked (contexts\_sum + year, top
-    100?); rerankers only reorder, so Recall@100 is unchanged.
-  \item Cross-encoder: \texttt{cross-encoder/ms-marco-MiniLM-L-6-v2}
-    \cite{wang2020minilm,bajaj2016msmarco,reimers2019sbert}, 512-token
-    inputs; case score = max over (citation context, candidate paragraph)
-    pairs (give the equation); full-text fallback when no contexts.
-  \item Fine-tuning: train queries only; per context, noticed cases as
-    positives and 4 BM25 hard negatives; each example uses the candidate's
-    best BM25 paragraph; 1 epoch, batch 16, lr $2\times10^{-5}$, 10\% warm-up,
-    fixed seed.
-  \item LLM judge: Qwen2.5-3B-Instruct \cite{qwen2025qwen25}, zero-shot
-    YES/NO prompt \cite{sun2023rankgpt}; query = joined contexts (1,024
-    tokens), candidate = paragraphs (2,048 tokens); greedy, 8 new tokens;
-    judges top 20 only; YES before NO, ties by BM25 rank; cached; logs tokens
-    and time.
-  \item Output: one TREC run per reranker, cut to $k=5$. Compute (GPU, time
-    per query).
-\end{itemize}}
+
+
+\subsubsection{Hypothesis}
+A cross-encoder fine-tuned on COLIEE training pairs will improve
+micro F1 at $k=5$ over the best BM25 configuration from
+Hypothesis~1, while an off-the-shelf cross-encoder will not.
+We additionally investigate whether combining neural relevance
+scores with lexical retrieval features improves ranking
+performance.
+
+\subsubsection{Candidate Selection}
+All reranking experiments use the top 100 candidates retrieved
+by contexts\_sum BM25 with the year filter. Using the same
+candidate pool allows us to isolate the effect of reranking
+without changing first-stage retrieval. Since the cross-encoders
+and fusion model only reorder these candidates, they cannot
+increase Recall@100.
+
+\subsubsection{Pretrained Cross-Encoder (B1)}
+Our first neural experiment uses
+\texttt{cross-encoder/ms-marco-MiniLM-L-6-v2}
+\cite{wang2020minilm,bajaj2016msmarco,reimers2019sbert}.
+Each input consists of a citation context from the query case
+and a paragraph from the candidate case, with a maximum combined
+input length of 512 tokens.
+
+Scoring every possible context--paragraph pair is computationally
+expensive. Across the 401 validation queries, exhaustive scoring
+would require approximately 33 million model evaluations.
+We therefore select the five pairs with the highest normalized
+lexical overlap for each query--candidate combination.
+
+For a citation context $c$ and candidate paragraph $p$, let
+$T(c)$ and $T(p)$ denote their sets of lowercased word tokens.
+The lexical preselection score is
+\begin{equation}
+  L(c,p) =
+  \frac{|T(c) \cap T(p)|}
+       {\sqrt{|T(c)|\,|T(p)|}}.
+\end{equation}
+
+Let $S_5(q,d)$ denote the five highest-scoring pairs under this
+measure, or all available pairs when fewer than five exist.
+The final cross-encoder score for candidate case $d$ is
+\begin{equation}
+  s_{\mathrm{CE}}(q,d) =
+  \max_{(c,p)\in S_5(q,d)} f_{\theta}(c,p),
+\end{equation}
+where $f_{\theta}$ is the cross-encoder relevance score.
+Queries without citation contexts fall back to the cleaned
+full case text.
+
+\subsubsection{Fine-Tuned Cross-Encoder (B2)}
+We fine-tune the pretrained model for legal case
+retrieval using the COLIEE relevance judgments.
+For each training query and citation context, we use
+noticed cases as positive examples. We select up to
+four non-relevant BM25 candidates as hard negatives.
+
+Since COLIEE provides case-level rather than paragraph-level
+relevance judgments, we select the best-matching paragraph
+within each candidate case using BM25. This produces weakly
+supervised context--paragraph training pairs with binary
+relevance labels.
+
+The resulting training set contains 107,947 pairs, consisting
+of 59,159 positive and 48,788 negative examples. We fine-tune
+the model for one epoch using binary cross-entropy with logits,
+AdamW, a batch size of 32, a learning rate of
+$2 \times 10^{-5}$, and a warm-up period covering approximately
+10\% of the training steps. The random seed is fixed at
+59284107. At inference time, we use the same lexical
+preselection and maximum scoring procedure as B1.
+
+\subsubsection{Zero-Shot LLM Judge (B3)}
+We use Qwen2.5-3B-Instruct \cite{qwen2025qwen25} as a zero-shot
+legal relevance judge. Unlike the cross-encoder, the LLM receives
+an explicit instruction to determine whether a candidate case
+provides relevant legal reasoning or precedent for the query.
+
+The query's citation contexts are concatenated and truncated
+to 1,024 tokens. The candidate's cleaned paragraphs are
+concatenated and truncated to 2,048 tokens. The model is
+instructed to respond with either YES or NO, using greedy
+decoding with a maximum of eight generated tokens.
+
+To limit computational cost, only the top 20 BM25 candidates
+per query are judged. YES responses receive a score of one
+and NO responses receive a score of zero. Invalid responses
+are treated as missing values rather than negative judgments.
+For the standalone LLM ranking, ties are resolved using the
+original BM25 rank.
+
+Judgments are cached to avoid repeated inference, and token
+counts and inference times are recorded. Candidates outside
+the top 20 retain missing LLM scores for use in the fusion
+model.
+
+\subsubsection{Learning-to-Rank Fusion (B4)}
+Rather than replacing BM25 with a neural relevance score,
+we investigate whether the two provide complementary
+information. We implement a LightGBM~\cite{ke2017lightgbm}
+ranking model using the LambdaRank objective to combine lexical, neural, and
+document-level features.
+
+Each query--candidate pair is represented by its BM25 score
+and rank, fine-tuned cross-encoder score, LLM relevance
+score, LLM judgment availability and validity, query and
+document lengths, candidate paragraph count, and the number
+of citation placeholders in the query and candidate.
+
+Placeholder counts are extracted from the original case
+files before preprocessing. We count citation, reference,
+and fragment suppression markers, including concatenated
+markers, but exclude suppressed dates. Across the 7,708
+training collection cases, this produces 221,717 citation
+placeholders.
+
+The feature schema also accommodates query-likelihood
+scores, but these scores were not available in our
+implementation and are therefore treated as missing.
+Missing LLM scores are likewise preserved rather than
+replaced with zero, allowing the model to distinguish
+unjudged candidates from negative judgments.
+
+The ranking model is trained using query-level groups and
+binary COLIEE relevance labels. We use a learning rate of
+0.05, a maximum of 15 leaves per tree, a minimum of 20
+samples per leaf, and up to 200 boosting iterations, with
+early stopping based on validation NDCG@10.
+
+\subsubsection{Feature Ablation (B5)}
+To measure the contribution of each neural component, we
+define four fusion configurations: the complete feature
+set, the feature set without the cross-encoder score,
+the feature set without the LLM-related features, and
+a traditional-only configuration without either neural
+component.
+
+Each configuration uses the same candidate pools, training
+and validation partitions, model hyperparameters, and
+random seed. Excluded features are masked as missing
+values, and a separate ranking model is trained for each
+configuration. This allows us to compare the contribution
+of the neural features while controlling for other
+experimental conditions.
+
 
 \subsection{Choosing the Cutoff $k$}
-\plannote{Shared}{Because COLIEE scores a set, we cut each ranked list to the
-  top $k$. Pick $k$ on the train split with \texttt{eval.py --sweep}, then apply
-  that same $k$ to val and test. Also say whether a score threshold was tried.}
+
+Because COLIEE evaluates a set of retrieved cases rather
+than a ranked list, we need to determine how many cases
+to return for each query. We evaluated different values
+of $k$ on the training split and selected $k=5$ for our
+citation-context BM25 system.
+
+We use the same cutoff for all BM25, cross-encoder,
+LLM, and fusion rankings on the validation split.
+This allows us to compare ranking effectiveness
+without introducing another variable.
+
+We also evaluated returning only candidates that received
+a YES response from the LLM judge. However, our main
+experiments use a fixed cutoff rather than a dynamic
+score threshold. The cutoff remains fixed for the final
+test evaluation.
 
 \section{Evaluation and Results}
 
 \subsection{Experimental Setup}
 For our experiment we decided to split the 2,001 originally given train queries
 into an 80/20 split. This gave us 1,600 train queries and 401 validation queries.
-These ids were fixed. All tuning, including the BM25 parameters and the
-cutoff $k$, is done on the train split, and systems are compared on the
-validation split. The 400 official COLIEE 2026 test queries are used once, at
+These ids were fixed. The BM25 parameters and cutoff $k$
+were selected using the train split. We use the validation
+split to compare systems and determine when to stop
+training the fusion model. The 400 official COLIEE 2026 test queries are used once, at
 the end, for the final results in Section~\ref{sec:test}; their labels are
 never used to choose settings.
 
-\textbf{Metrics.} We report micro precision, recall, and F1 at $k=5$, as
-defined in the Introduction, which is the official COLIEE measure. For the
-first stage we also report Recall@100: the share of all noticed cases that
-appear in the top 100 candidates, which bounds what a reranker can recover.
-Every run is scored with the same evaluation script.
+For the neural experiments, we further divide the 1,600
+training queries into two disjoint partitions using a fixed
+random seed. The first partition contains 1,120 queries
+and is used to generate training pairs and fine-tune the
+cross-encoder. The second contains 480 queries and is
+reserved for training the fusion model.
+
+This separation prevents the fusion model from being trained
+on cross-encoder predictions for queries that were previously
+used to fine-tune that cross-encoder. Neither partition
+contains any of the 401 validation queries. The validation
+split is used for model comparison and early stopping of the
+fusion model.
+
+\textbf{Metrics.} We report micro precision, recall, and
+F1 using a cutoff of $k=5$, as defined in the Introduction.
+Micro F1 is the official COLIEE evaluation measure.
+We also report Recall@100, which measures the share of
+all noticed cases that appear in the top 100 results.
+For the first-stage retrieval system, this bounds what
+a reranker can recover from the candidate pool.
+
+For the feature ablation experiments, we additionally
+report mean NDCG@10 across the validation queries to
+evaluate the ordering of relevant cases within the
+ranked lists. Precision, recall, F1, and Recall@100
+are calculated using the same evaluation script for
+all systems.
+
+\textbf{Implementation.} All code is written in Python 3.8. We implemented
+BM25, the paragraph index, the evaluation metrics and the significance tests
+ourselves with NumPy 1.24 \cite{harris2020numpy}, used NLTK 3.9
+\cite{bird2009nltk} for the stopword list and \texttt{langdetect} 1.0.9
+\cite{danilak2021langdetect} for French detection, and drew the figures with
+Matplotlib 3.7 \cite{hunter2007matplotlib}. The rerankers use PyTorch 2.4.1 with CUDA 12.1
+\cite{paszke2019pytorch}, Hugging Face Transformers 4.44.2
+\cite{wolf2020transformers}, and Sentence-Transformers 3.2.1
+\cite{reimers2019sbert}, and the training pairs select each candidate's best
+paragraph with \texttt{rank\_bm25} 0.2.2 \cite{brown2020rankbm25}.
+For the fusion model, we use LightGBM 4.5.0,
+pandas 2.0.3, and scikit-learn 1.3.2. All experiments
+ran on a single server with Ubuntu 24.04, a 16-thread Intel Core i7-11700
+CPU, 31\,GB of RAM and one NVIDIA RTX A5000 GPU with 24\,GB of memory. The
+BM25 and fusion runs use the CPU; the neural rerankers use the GPU.
+
+\textbf{Runtime.} Table~\ref{tab:runtime} reports the
+measured runtimes of the main neural and fusion experiments.
+
+\begin{table}[t]
+  \centering
+    \caption{Measured runtimes of the main neural and
+    fusion experiments. B1 and B2 validation runtimes
+    and B2 fine-tuning report command execution time.
+    B2 fusion-training inference reports reranking time.
+    LLM runtimes include cache lookups but exclude model
+    loading. B4 reports model fitting time only.}
+  \label{tab:runtime}
+  \small
+  \begin{tabular}{lr}
+    \toprule
+    Experiment & Runtime \\
+    \midrule
+    B1 validation inference & 6m 50s \\
+    B2 training pair generation & 4m 50s \\
+    B2 fine-tuning & 4m 5s \\
+    B2 validation inference & 7m 1s \\
+    B2 fusion-training inference & 8m 11s \\
+    B3 validation inference & 78m 43s \\
+    B3 fusion-training inference & 64m 3s \\
+    B4 full model training & 0.113s \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The LLM required considerably more time than the
+cross-encoder and fusion models. Training LightGBM
+itself was relatively inexpensive, but generating
+the neural features used by the model accounted
+for most of the computational cost.
 
 \textbf{Implementation.} All code is written in Python 3.8. We implemented
 BM25, the paragraph index, the evaluation metrics and the significance tests
@@ -583,30 +840,173 @@ The year filter helps every query form, raising F1@5 for both Full (0.108 to
 0.126) and contexts\_sum (0.143 to 0.158), and raising Recall@100 by removing
 candidates that are too recent to be cited.
 
+
 \subsection{H2 Results}
-\plannote{Person B}{
-\begin{itemize}
-  \item \textbf{Table 3 (val, 401 queries):} rows = best BM25 (contexts\_sum +
-    year, from H1), pretrained cross-encoder, fine-tuned cross-encoder, LLM
-    judge (top 20). Columns = P@5, R@5, F1@5, plus time per query.
-  \item Significance of each reranker vs.\ BM25 on F1@5:
-    \texttt{scripts/eval.py --run RERANK.run --queries val --compare
-    runs/bm25\_contexts\_sum\_year\_val\_k15.run} (randomization + paired $t$).
-  \item LLM judge: share of YES answers and of invalid responses (from the stats
-    file).
-  \item 2--3 sentences: is H2 supported (fine-tuned helps, off-the-shelf does
-    not)?
-\end{itemize}}
+
+\begin{table*}[t]
+  \centering
+  \caption{Hypothesis 2 results on the validation split
+    (401 queries). All methods use candidates retrieved
+    by contexts\_sum BM25 with the year filter. B3 only
+    reranks the top 20 candidates, while the other methods
+    retain up to 100 candidates per query.}
+  \label{tab:h2}
+  \small
+  \begin{tabular}{lrrrr}
+    \toprule
+    Method & P@5 & R@5 & F1@5 & Recall@100 \\
+    \midrule
+    B0: BM25 & 0.1446 & 0.1729 & 0.1575 & 0.5575 \\
+    B1: Pretrained cross-encoder & 0.0873 & 0.1044 & 0.0951 & 0.5575 \\
+    B2: Fine-tuned cross-encoder & 0.0180 & 0.0215 & 0.0196 & 0.5575 \\
+    B3: Zero-shot LLM judge & 0.1471 & 0.1759 & 0.1602 & 0.3411 \\
+    B4: LightGBM fusion & \textbf{0.1531} & \textbf{0.1831}
+        & \textbf{0.1668} & 0.5575 \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\paragraph{Cross-encoder results.}
+Table~\ref{tab:h2} shows the results of our reranking
+experiments. We expected the pretrained cross-encoder to
+perform worse than BM25, which is what we found. The F1
+score decreased from 0.1575 to 0.0951, a relative decrease
+of approximately 39.6\%.
+
+What we did not expect was how poorly the fine-tuned
+cross-encoder performed. We expected training the model
+on legal cases from the COLIEE dataset to improve its
+ability to identify noticed cases. Instead, F1 decreased
+further to 0.0196. This was an approximately 87.6\%
+decrease from BM25.
+
+Recall@100 remained the same for both cross-encoders.
+This was expected because we were only changing the order
+of the candidates, not the candidates themselves. The
+decrease in F1 shows that the cross-encoders were moving
+relevant cases further down the ranking rather than
+bringing them closer to the top.
+
+Both cross-encoders performed significantly worse than
+BM25 (paired randomization $p = 0.0001$ for both
+comparisons). The difference between the pretrained and
+fine-tuned models was also significant ($p = 0.0001$).
+
+
+Based on these results, our second hypothesis was not
+supported. While we correctly predicted that the
+pretrained cross-encoder would not outperform BM25,
+fine-tuning did not provide the improvement we expected.
+
+\paragraph{Zero-shot LLM results.}
+The zero-shot LLM judge slightly improved F1@5
+over BM25, from 0.1575 to 0.1602. However, the
+improvement was not statistically significant
+($p = 0.5899$).
+
+The model produced valid YES or NO responses for all
+8,020 candidate judgments. Of these responses, 1,064
+were YES and 6,956 were NO. When we returned only the
+cases that received a YES response, F1 decreased to
+0.1138, and 120 of the 401 queries had no results.
+This suggests that using the binary judgments alone
+was too restrictive for this task.
+
+Recall@100 was also lower for B3 because the LLM only
+judged the top 20 BM25 candidates. The remaining
+candidates were not included in its standalone ranking.
+However, we retained all candidates when constructing
+the features for the fusion model.
+
+\paragraph{Fusion results.}
+The LightGBM fusion model achieved the highest F1@5
+among the methods in Table~\ref{tab:h2}. F1 increased
+from 0.1575 to 0.1668, an improvement of approximately
+5.9\% relative to BM25. The model also maintained the
+same Recall@100 of 0.5575.
+
+The improvement in F1 was statistically significant
+at the nominal 0.05 level using both the paired
+randomization test ($p = 0.0325$) and the paired
+$t$-test ($p = 0.0376$). These tests were not adjusted
+for multiple comparisons, so the significance should
+be interpreted with that limitation in mind.
+Additionally, because the validation split was used
+for early stopping, these results do not provide a
+fully independent evaluation of the fusion model.
+
+Although the cross-encoder performed poorly on its
+own, the fusion model was able to combine its scores
+with other retrieval features without producing the
+same decrease in performance. This does not necessarily
+mean that the cross-encoder contributed to the
+improvement, which we investigate through our feature
+ablation experiments.
+
+
+\paragraph{Feature ablation results.}
+
+\begin{table*}[t]
+  \centering
+  \caption{Feature ablation results on the validation split.
+    All configurations use the same training and validation
+    queries and the same BM25 candidate pool. Recall@100
+    was 0.5575 for all four configurations.}
+  \label{tab:ablation}
+  \small
+  \begin{tabular}{lrrrrr}
+    \toprule
+    Configuration & P@5 & R@5 & F1@5 & NDCG@10 & $\Delta$F1 \\
+    \midrule
+    Full fusion & 0.1531 & 0.1831 & 0.1668
+        & \textbf{0.2705} & -- \\
+    Without cross-encoder & \textbf{0.1561} & \textbf{0.1866}
+        & \textbf{0.1700} & 0.2675 & +0.0033 \\
+    Without LLM & 0.1501 & 0.1795 & 0.1635
+        & 0.2678 & -0.0033 \\
+    Traditional features only & 0.1506 & 0.1801 & 0.1640
+        & 0.2684 & -0.0027 \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+Table~\ref{tab:ablation} shows how the fusion model
+performed when different neural features were removed.
+Removing the fine-tuned cross-encoder produced the
+highest F1@5 of 0.1700. Removing the LLM instead
+decreased F1 to 0.1635. The model using only traditional
+features achieved an F1 of 0.1640, which was still
+higher than the original BM25 baseline.
+
+While removing the cross-encoder improved F1, the
+full fusion model achieved the highest NDCG@10.
+None of the differences between the full model and
+the three ablation configurations were statistically
+significant. The randomization test produced
+$p = 0.4776$ when removing the cross-encoder,
+$p = 0.4662$ when removing the LLM, and
+$p = 0.5131$ when removing both.
+
+These results suggest that the fusion model can
+improve the original BM25 ranking, but we cannot
+attribute this improvement to either neural component
+individually. The traditional retrieval and document
+features appear to account for much of the performance
+of the fusion model.
+
 
 \subsection{Final Test Results}
 \label{sec:test}
-% Runs: runs/bm25_full_year_test.run, runs/bm25_contexts_sum_year_test_k15.run
+% Runs: runs/bm25_full_year_test.run,
+% runs/bm25_contexts_sum_year_test.run,
+% runs/fusion_test/full.run
 \begin{table}[t]
   \centering
-  \caption{Final results on the 400 official COLIEE 2026 test queries (test
-    pool of 1,848 cases), BM25 with $k_1=1.5$, $b=0.75$, the year filter and
-    $k=5$, run once after all settings were fixed. Validation F1@5 from
-    Table~\ref{tab:h1} is shown for comparison.}
+  \caption{Final results on the 400 official COLIEE 2026 test queries
+    (test pool of 1,848 cases). All methods use BM25 with $k_1=1.5$,
+    $b=0.75$, the year filter and a cutoff of $k=5$.
+    All settings were fixed before test evaluation.
+    Validation F1@5 is shown for comparison.}
   \label{tab:test}
   \small
   \begin{tabular}{lrrrrr}
@@ -614,7 +1014,8 @@ candidates that are too recent to be cited.
     & P@5 & R@5 & F1@5 & R@100 & Val F1@5 \\
     \midrule
     Full         & 0.2430 & 0.2777 & 0.2592 & 0.7480 & 0.1260 \\
-    Contexts\_sum & 0.2580 & 0.2949 & \textbf{0.2752} & \textbf{0.7537} & 0.1575 \\
+    Contexts\_sum & 0.2580 & 0.2949 & 0.2752 & \textbf{0.7537} & 0.1575 \\
+    Fusion & \textbf{0.2805} & \textbf{0.3206} & \textbf{0.2992} & \textbf{0.7537} & 0.1668 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -635,7 +1036,34 @@ and about three quarters of the noticed cases reach the top 100.
 For context, the best COLIEE 2026 Task~1 run reached an F1 of 0.422
 \cite{ngo2026nowj}, using large embedding models, fine-tuned rerankers and a
 per-query cutoff; our BM25-only system reaches 0.275.
-\tbd{Person B: add the best H2 reranker run on test, if one is run.}
+The full LightGBM fusion model further improved test F1@5 from
+0.2752 to 0.2992, an absolute improvement of 0.0240 and a relative
+improvement of approximately 8.7\%. Precision increased from 0.2580
+to 0.2805, and recall at five increased from 0.2949 to 0.3206.
+The improvement in micro F1@5 was statistically significant under
+the paired randomization test ($p = 0.0001$) and was also significant
+under the paired $t$-test ($t = 4.63$, $p < 0.001$).
+Recall@100 remained unchanged at 0.7537 because the fusion model
+reranks the same BM25 candidate set.
+
+These results show that the improvement observed with fusion on
+validation also carries over to the official test collection.
+However, our validation ablation experiments did not establish
+a statistically significant contribution from the neural features.
+We therefore cannot attribute the test improvement specifically
+to the cross-encoder or LLM scores.
+
+All test rankings were generated using frozen model parameters
+and the cutoff selected before test evaluation. The test relevance
+judgments were not used during model training, feature construction,
+or ranking generation. The final fusion ranking was verified and
+its checksum recorded before the test judgments were loaded.
+
+The final system achieved an F1 of 0.2992, which remains below
+the best reported competition result of 0.422. Nevertheless,
+the improvement over our lexical baseline demonstrates the
+potential of combining retrieval scores and document features
+through learning-to-rank.
 
 \section{Discussion}
 
@@ -704,22 +1132,212 @@ year after the query. Many of these come from query cases whose year is the
 latest year mentioned in the text, which can only underestimate the true
 decision year; a better date extractor would recover them.
 
-\plannote{Shared}{About 0.5--0.75 column.
-\begin{itemize}
-  \item \textbf{Person B:} error analysis of the rerankers: 512-token
-    truncation and best-paragraph training pairs; the LLM judge seeing only
-    the first 2,048 tokens of a candidate; cases where they promote wrong
-    candidates; cost vs.\ gain.
-  \item \textbf{Shared:} val vs.\ test gap (compare with ABAI's
-    cross-validation-to-test gap \cite{Cho2026ABAI}); limitations (one split,
-    simplified THUIR, compute limits).
-\end{itemize}}
+\subsection{Neural Reranking Error Analysis}
+
+Given the unexpected results of the fine-tuned cross-encoder,
+we wanted to determine whether the issue was with our chosen
+cutoff or with the ranking itself. We compared the scores
+assigned to relevant and non-relevant cases across all
+40,100 validation candidates. Of these candidates, 935
+were noticed cases.
+
+We calculated the mean per-query ROC AUC for the 335
+queries that contained both relevant and non-relevant
+candidates. BM25 achieved an AUC of 0.7763, compared to
+0.6546 for the pretrained cross-encoder and 0.4261 for
+the fine-tuned cross-encoder. This suggests that the
+problem was not simply our choice of $k=5$. The fine-tuned
+model struggled to distinguish between relevant and
+non-relevant cases within the candidate pool.
+
+One possible explanation for these results is how we
+generated our training pairs. The COLIEE dataset tells
+us which cases are noticed, but does not tell us which
+specific paragraphs make those cases relevant. We therefore
+had to make assumptions about which paragraphs should be
+used as positive training examples. A paragraph with a
+high BM25 score may not necessarily contain the reasoning
+for which the case was originally cited.
+
+There was also a difference between how we selected
+paragraphs during training and inference. During training,
+we selected paragraphs using BM25, whereas during inference
+we selected pairs based on normalized lexical overlap.
+
+This difference may have contributed to the decrease in
+performance, although we did not test it independently.
+
+\subsection{Effect of Feature Fusion}
+
+To better understand why the fusion model performed
+better than BM25, we examined the gain importance of
+the features used by LightGBM.
+
+\begin{table}[t]
+  \centering
+  \caption{Relative gain importance of the features used
+    by the full LightGBM fusion model. Features with zero
+    importance are omitted.}
+  \label{tab:feature_importance}
+  \small
+  \begin{tabular}{lr}
+    \toprule
+    Feature & Gain (\%) \\
+    \midrule
+    BM25 rank & 83.7 \\
+    Document placeholder count & 7.4 \\
+    Paragraph count & 4.1 \\
+    Query placeholder count & 2.0 \\
+    Cross-encoder score & 1.2 \\
+    Document length & 0.6 \\
+    LLM score & 0.6 \\
+    BM25 score & 0.4 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+As shown in Table~\ref{tab:feature_importance}, BM25
+rank accounted for approximately 84\% of the total
+gain importance. The next most important features
+were the number of citation placeholders in a document
+and the number of paragraphs it contained. The
+cross-encoder and LLM scores accounted for a much
+smaller portion of the total gain.
+
+This suggests that the fusion model was primarily
+refining the existing BM25 ranking rather than relying
+on the neural models to determine relevance. This is
+also consistent with our ablation results, where the
+model using only traditional features performed
+similarly to the full model.
+
+Although we allowed up to 200 boosting iterations,
+early stopping selected only two iterations for the
+full fusion model. The model was therefore relatively
+simple despite having access to several different
+features.
+
+The feature importance values do not establish that
+any individual feature caused the improvement in F1.
+However, together with the ablation results, they
+suggest that the traditional retrieval and document
+features were particularly useful for this task.
+
+
+\subsection{Computational Limitations}
+
+One of the biggest challenges we encountered was the
+length of the legal documents and the number of comparisons
+required. Scoring every possible context--paragraph pair
+would have required approximately 33 million cross-encoder
+evaluations on the validation split alone.
+
+By limiting the number of pairs to five per candidate,
+we reduced the runtime considerably. The pretrained
+cross-encoder took approximately 6 minutes and 50 seconds
+to rerank the validation queries, while the fine-tuned
+model took approximately 7 minutes and 1 second. However,
+this approach introduces the possibility that a relevant
+paragraph is excluded before it reaches the cross-encoder.
+
+Both cross-encoders also have a maximum input length of
+512 tokens. Similarly, our LLM judge is limited to 1,024
+query tokens and 2,048 candidate tokens in our implementation.
+For longer cases, important legal reasoning may appear
+outside of the text provided to these models.
+
+The LLM was the most computationally expensive part
+of our reranking pipeline. Judging the top 20 candidates
+for each of the 401 validation queries took approximately
+79 minutes, or 11.8 seconds per query. With caching,
+we required 7,693 new model calls, which processed
+approximately 22.3 million input tokens.
+
+The improvement in F1 from the standalone LLM was
+relatively small given this additional computational
+cost. Similarly, removing both neural components from
+the fusion model did not produce a statistically
+significant decrease in performance. This raises the
+question of whether the additional cost of neural
+reranking is justified for this particular collection
+and implementation.
+
+Our experiments were also limited to a single training
+and validation split, one cross-encoder architecture,
+and one zero-shot LLM. We did not investigate different
+fine-tuning strategies or larger legal-domain models.
+The results therefore describe the effectiveness of
+our specific implementations rather than the general
+effectiveness of neural retrieval for legal documents.
+
+Finally, all of our reranking methods depended on the
+candidates retrieved by BM25. If a noticed case was
+not included in the initial candidate pool, the
+reranking models had no opportunity to retrieve it.
+Improving the first-stage retrieval process may
+therefore be just as important as improving the
+reranking models.
+
+
 
 \section{Conclusion}
-\plannote{Shared}{One paragraph: restate H1 and H2 and whether each held, with
-  the headline test F1 and Recall@100 numbers; one or two lines of future work
-  (e.g.\ better year extraction, a legal-domain or larger reranker,
-  fusing reranker and BM25 scores, a per-query cutoff).}
+
+In this project, we investigated two approaches to
+improving legal case retrieval for COLIEE 2026
+Task~1. Our validation results supported H1 in
+terms of F1, showing that using citation-context
+queries with paragraph max scoring was more
+effective than using the full query document.
+On the official test collection, this approach
+achieved an F1 of 0.2752 and Recall@100 of 0.7537.
+Although citation-context retrieval also improved
+test F1, the improvement was not statistically
+significant under the randomization test.
+The improvements in Recall@100 were also not
+statistically significant.
+
+
+Our validation results did not support H2, as neither
+the pretrained nor the fine-tuned cross-encoder
+outperformed the BM25 baseline. However, the full
+LightGBM fusion model improved validation F1 from
+0.1575 to 0.1668 and official test F1 from 0.2752
+to 0.2992. The test improvement was statistically
+significant ($p = 0.0001$), with Recall@100
+remaining unchanged at 0.7537.
+
+Although fusion improved retrieval performance,
+the validation ablation experiments did not
+establish a statistically significant contribution
+from the neural features. These results suggest
+that traditional retrieval methods remain an
+important component of legal document retrieval,
+particularly when working with long documents
+and limited training data.
+
+Future work could investigate legal-domain
+cross-encoders, improved training pair selection,
+and methods that better preserve the context of
+long legal documents. Improvements to case year
+extraction, candidate retrieval, and per-query
+cutoff selection could also help address the
+limitations identified in our experiments.
+
+\section*{AI Usage Disclosure}
+
+\textbf{Esther Greene -- OpenAI ChatGPT}
+\begin{itemize}
+    \item Research planning and experimental design.
+    \item Code generation (mostly for overnight run scripts), implementation, and debugging.
+    \item Used for grammar and spell check for paper writing as well as format for tables and such.
+\end{itemize}
+
+AI-generated code was reviewed and tested. All reported
+results were obtained through actual experiments.
+
+\textbf{Courtney Jackson}
+
+[AI usage statement to be provided.]
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{references}

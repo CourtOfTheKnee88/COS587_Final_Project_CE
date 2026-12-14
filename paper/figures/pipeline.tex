@@ -1,13 +1,16 @@
+
 % Pipeline figure (Fig. 1). Included from paper.tex with \input.
 \begin{tikzpicture}[
     node distance=4mm and 5mm,
-    box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize,
-                minimum height=11mm, text width=21mm, fill=white},
+    box/.style={draw, rounded corners=2pt, align=center,
+                font=\footnotesize, minimum height=11mm,
+                text width=21mm, fill=white},
     file/.style={font=\scriptsize\ttfamily, text=black!65},
     arr/.style={-{Stealth[length=2mm]}, thick},
     hone/.style={fill=blue!8, draw=blue!60!black},
     htwo/.style={fill=orange!12, draw=orange!70!black},
   ]
+
   % Row 1: preprocessing
   \node[box] (raw) {Raw case files\\(7,708 train,\\1,848 test)};
   \node[box, right=of raw] (pre) {Preprocessing\\clean, split,\\French removal};
@@ -16,32 +19,81 @@
   \node[box, right=of ctx] (tok) {Tokenize,\\stopwords};
   \node[box, right=of tok] (idx) {Paragraph\\inverted index};
 
-  % Row 2: retrieval and reranking (right to left)
-  \node[box, hone, below=9mm of idx] (bm25) {BM25 MaxP\\full / ctx\_sum /\\ctx\_max};
-  \node[box, hone, left=of bm25] (yf) {Year filter,\\top 100\\{\scriptsize\ttfamily bm25.run}};
-  \node[box, htwo, left=of yf] (ce) {Cross-encoder\\(pretrained or\\fine-tuned)};
-  \node[box, htwo, below=3mm of ce, minimum height=8mm, text width=27mm] (llm) {LLM judge\\(Qwen2.5-3B, top 20)};
-  \node[box, left=of ce] (cut) {Cut to\\top $k=5$\\{\scriptsize\ttfamily rerank.run}};
-  \node[box, left=of cut] (eval) {Micro P/R/F1,\\Recall@100,\\significance};
+  % Row 2: retrieval and standalone reranking
+  \node[box, hone, below=9mm of idx] (bm25)
+    {BM25 MaxP\\full / ctx\_sum /\\ctx\_max};
 
+  \node[box, hone, left=of bm25] (yf)
+    {Year filter,\\top 100\\{\scriptsize\ttfamily bm25.run}};
+
+  \node[box, htwo, left=of yf] (ce)
+    {Cross-encoder\\B1: pretrained\\B2: fine-tuned};
+
+  \node[box, htwo, left=of ce] (llm)
+    {B3: LLM judge\\Qwen2.5-3B\\top 20};
+
+  \node[box, left=of llm] (cut)
+    {Top $k=5$\\selection};
+
+  \node[box, left=of cut] (eval)
+    {Micro P/R/F1,\\Recall@100,\\significance};
+
+  % Row 3: feature fusion and ablation
+  \node[box, htwo, below=12mm of yf,
+        text width=23mm] (features)
+    {Lexical and\\document-level\\features};
+
+  \node[box, htwo, below=12mm of ce] (fusion)
+    {B4: LightGBM\\LambdaRank\\fusion};
+
+  \node[box, htwo, below=12mm of llm] (ablation)
+    {B5: Feature\\ablation};
+
+  % Preprocessing connections
   \draw[arr] (raw) -- (pre);
   \draw[arr] (pre) -- (year);
   \draw[arr] (year) -- (ctx);
   \draw[arr] (ctx) -- (tok);
   \draw[arr] (tok) -- (idx);
-  \draw[arr] (idx) -- node[file, right] {corpus.jsonl} (bm25);
+  \draw[arr] (idx) --
+    node[file, right] {corpus.jsonl} (bm25);
+
+  % Candidate retrieval
   \draw[arr] (bm25) -- (yf);
   \draw[arr] (yf) -- (ce);
-  \draw[arr] (yf.south) |- (llm.east);
-  \draw[arr] (ce) -- (cut);
-  \draw[arr] (llm.west) -| ([xshift=3mm]cut.south);
+  \draw[arr] (yf.north) -- ++(0,3mm) -| (llm.north);
+
+  % Standalone rankings
+  \draw[arr] (ce.north) -- ++(0,6mm) -| (cut.north);
+  \draw[arr] (llm) -- (cut);
   \draw[arr] (cut) -- (eval);
-  % H1 also skips the reranker
-  \draw[arr, dashed, black!50] (yf.north) -- ++(0,2.5mm) -| node[file, pos=0.25, above] {BM25 only (H1)} (cut.north);
+
+  % BM25-only evaluation
+  \draw[arr, dashed, black!50]
+    (yf.north) -- ++(0,9mm) -|
+    node[file, pos=0.25, above] {BM25 only (H1)}
+    ([xshift=-3mm]cut.north);
+
+  % Fusion inputs
+  \draw[arr] (yf) -- (features);
+  \draw[arr] (features) -- (fusion);
+  \draw[arr] (ce) --
+    node[file, right] {B2} (fusion);
+  \draw[arr] (llm.south) -- ++(0,-5mm) -| (fusion.north west);
+
+  % Fusion and ablation evaluation
+  \draw[arr] (fusion) -- (ablation);
+  \draw[arr] (fusion.south) -- ++(0,-5mm) -| (cut.south);
+  \draw[arr] (ablation.west) -|
+    ([xshift=3mm]cut.south);
 
   % Legend
-  \node[box, hone, minimum height=5mm, text width=14mm, font=\scriptsize,
+  \node[box, hone, minimum height=5mm,
+        text width=14mm, font=\scriptsize,
         below=12mm of bm25] (l1) {H1};
-  \node[box, htwo, minimum height=5mm, text width=14mm, font=\scriptsize,
-        left=2mm of l1] (l2) {H2};
+
+  \node[box, htwo, minimum height=5mm,
+        text width=14mm, font=\scriptsize,
+        below=2mm of l1] (l2) {H2};
+
 \end{tikzpicture}
