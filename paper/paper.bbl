@@ -2,7 +2,7 @@
 %%% Do NOT edit. File created by BibTeX with style
 %%% ACM-Reference-Format-Journals [18-Jan-2012].
 
-\begin{thebibliography}{18}
+\begin{thebibliography}{24}
 
 %%% ====================================================================
 %%% NOTE TO THE USER: you can override these defaults by providing
@@ -48,6 +48,23 @@
 \tempurl}
 
 
+\bibitem[Bird et~al\mbox{.}(2009)]%
+        {bird2009nltk}
+\bibfield{author}{\bibinfo{person}{Steven Bird}, \bibinfo{person}{Ewan Klein}, {and} \bibinfo{person}{Edward Loper}.} \bibinfo{year}{2009}\natexlab{}.
+\newblock \bibinfo{booktitle}{\emph{Natural Language Processing with {Python}: Analyzing Text with the Natural Language Toolkit}}.
+\newblock \bibinfo{publisher}{O'Reilly Media}, \bibinfo{address}{Sebastopol, CA}.
+\newblock
+
+
+\bibitem[Brown(2020)]%
+        {brown2020rankbm25}
+\bibfield{author}{\bibinfo{person}{Dorian Brown}.} \bibinfo{year}{2020}\natexlab{}.
+\newblock \bibinfo{title}{{rank\_bm25}: A Collection of {BM25} Algorithms in {Python}}.
+\newblock \bibinfo{howpublished}{\url{https://github.com/dorianbrown/rank_bm25}}.
+\newblock
+\href{https://doi.org/10.5281/zenodo.4520057}{doi:\nolinkurl{10.5281/zenodo.4520057}}
+
+
 \bibitem[Chalkidis et~al\mbox{.}(2020)]%
         {chalkidis2020legalbert}
 \bibfield{author}{\bibinfo{person}{Ilias Chalkidis}, \bibinfo{person}{Manos Fergadiotis}, \bibinfo{person}{Prodromos Malakasiotis}, \bibinfo{person}{Nikolaos Aletras}, {and} \bibinfo{person}{Ion Androutsopoulos}.} \bibinfo{year}{2020}\natexlab{}.
@@ -90,6 +107,24 @@
 \newblock
 \showISBNx{979-8-4007-1939-4}
 \href{https://doi.org/10.1145/3769126.3785016}{doi:\nolinkurl{10.1145/3769126.3785016}}
+
+
+\bibitem[Harris et~al\mbox{.}(2020)]%
+        {harris2020numpy}
+\bibfield{author}{\bibinfo{person}{Charles~R. Harris}, \bibinfo{person}{K.~Jarrod Millman}, \bibinfo{person}{St{\'e}fan~J. van~der Walt}, \bibinfo{person}{Ralf Gommers}, \bibinfo{person}{Pauli Virtanen}, \bibinfo{person}{David Cournapeau}, \bibinfo{person}{Eric Wieser}, \bibinfo{person}{Julian Taylor}, \bibinfo{person}{Sebastian Berg}, \bibinfo{person}{Nathaniel~J. Smith}, \bibinfo{person}{Robert Kern}, \bibinfo{person}{Matti Picus}, \bibinfo{person}{Stephan Hoyer}, \bibinfo{person}{Marten~H. van Kerkwijk}, \bibinfo{person}{Matthew Brett}, \bibinfo{person}{Allan Haldane}, \bibinfo{person}{Jaime Fern{\'a}ndez~del R{\'i}o}, \bibinfo{person}{Mark Wiebe}, \bibinfo{person}{Pearu Peterson}, \bibinfo{person}{Pierre G{\'e}rard-Marchant}, \bibinfo{person}{Kevin Sheppard}, \bibinfo{person}{Tyler Reddy}, \bibinfo{person}{Warren Weckesser}, \bibinfo{person}{Hameer Abbasi}, \bibinfo{person}{Christoph Gohlke}, {and} \bibinfo{person}{Travis~E. Oliphant}.} \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{Array Programming with {NumPy}}.
+\newblock \bibinfo{journal}{\emph{Nature}} \bibinfo{volume}{585}, \bibinfo{number}{7825} (\bibinfo{year}{2020}), \bibinfo{pages}{357--362}.
+\newblock
+\href{https://doi.org/10.1038/s41586-020-2649-2}{doi:\nolinkurl{10.1038/s41586-020-2649-2}}
+
+
+\bibitem[Hunter(2007)]%
+        {hunter2007matplotlib}
+\bibfield{author}{\bibinfo{person}{John~D. Hunter}.} \bibinfo{year}{2007}\natexlab{}.
+\newblock \showarticletitle{Matplotlib: A {2D} Graphics Environment}.
+\newblock \bibinfo{journal}{\emph{Computing in Science \& Engineering}} \bibinfo{volume}{9}, \bibinfo{number}{3} (\bibinfo{year}{2007}), \bibinfo{pages}{90--95}.
+\newblock
+\href{https://doi.org/10.1109/MCSE.2007.55}{doi:\nolinkurl{10.1109/MCSE.2007.55}}
 
 
 \bibitem[Li et~al\mbox{.}(2023a)]%
@@ -146,6 +181,13 @@
 \url{https://arxiv.org/abs/1901.04085}
 \showURL{%
 \tempurl}
+
+
+\bibitem[Paszke et~al\mbox{.}(2019)]%
+        {paszke2019pytorch}
+\bibfield{author}{\bibinfo{person}{Adam Paszke}, \bibinfo{person}{Sam Gross}, \bibinfo{person}{Francisco Massa}, \bibinfo{person}{Adam Lerer}, \bibinfo{person}{James Bradbury}, \bibinfo{person}{Gregory Chanan}, \bibinfo{person}{Trevor Killeen}, \bibinfo{person}{Zeming Lin}, \bibinfo{person}{Natalia Gimelshein}, \bibinfo{person}{Luca Antiga}, \bibinfo{person}{Alban Desmaison}, \bibinfo{person}{Andreas K{\"o}pf}, \bibinfo{person}{Edward Yang}, \bibinfo{person}{Zachary DeVito}, \bibinfo{person}{Martin Raison}, \bibinfo{person}{Alykhan Tejani}, \bibinfo{person}{Sasank Chilamkurthy}, \bibinfo{person}{Benoit Steiner}, \bibinfo{person}{Lu Fang}, \bibinfo{person}{Junjie Bai}, {and} \bibinfo{person}{Soumith Chintala}.} \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{{PyTorch}: An Imperative Style, High-Performance Deep Learning Library}. In \bibinfo{booktitle}{\emph{Advances in Neural Information Processing Systems}}, Vol.~\bibinfo{volume}{32}. \bibinfo{pages}{8024--8035}.
+\newblock
 
 
 \bibitem[{Qwen Team}(2024)]%
@@ -214,6 +256,14 @@
 \bibfield{author}{\bibinfo{person}{Wenhui Wang}, \bibinfo{person}{Furu Wei}, \bibinfo{person}{Li Dong}, \bibinfo{person}{Hangbo Bao}, \bibinfo{person}{Nan Yang}, {and} \bibinfo{person}{Ming Zhou}.} \bibinfo{year}{2020}\natexlab{}.
 \newblock \showarticletitle{{MiniLM}: Deep Self-Attention Distillation for Task-Agnostic Compression of Pre-Trained Transformers}. In \bibinfo{booktitle}{\emph{Advances in Neural Information Processing Systems}}, Vol.~\bibinfo{volume}{33}. \bibinfo{pages}{5776--5788}.
 \newblock
+
+
+\bibitem[Wolf et~al\mbox{.}(2020)]%
+        {wolf2020transformers}
+\bibfield{author}{\bibinfo{person}{Thomas Wolf}, \bibinfo{person}{Lysandre Debut}, \bibinfo{person}{Victor Sanh}, \bibinfo{person}{Julien Chaumond}, \bibinfo{person}{Clement Delangue}, \bibinfo{person}{Anthony Moi}, \bibinfo{person}{Pierric Cistac}, \bibinfo{person}{Tim Rault}, \bibinfo{person}{Remi Louf}, \bibinfo{person}{Morgan Funtowicz}, \bibinfo{person}{Joe Davison}, \bibinfo{person}{Sam Shleifer}, \bibinfo{person}{Patrick von Platen}, \bibinfo{person}{Clara Ma}, \bibinfo{person}{Yacine Jernite}, \bibinfo{person}{Julien Plu}, \bibinfo{person}{Canwen Xu}, \bibinfo{person}{Teven Le~Scao}, \bibinfo{person}{Sylvain Gugger}, \bibinfo{person}{Mariama Drame}, \bibinfo{person}{Quentin Lhoest}, {and} \bibinfo{person}{Alexander Rush}.} \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{Transformers: State-of-the-Art Natural Language Processing}. In \bibinfo{booktitle}{\emph{Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing: System Demonstrations}}. \bibinfo{publisher}{Association for Computational Linguistics}, \bibinfo{pages}{38--45}.
+\newblock
+\href{https://doi.org/10.18653/v1/2020.emnlp-demos.6}{doi:\nolinkurl{10.18653/v1/2020.emnlp-demos.6}}
 
 
 \end{thebibliography}
