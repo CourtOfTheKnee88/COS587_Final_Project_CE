@@ -97,7 +97,7 @@ COLIEE provides 2,001 labelled training queries and 400 test queries. This
 gives us a corpus of 7,708 cases and a total of 322,575 paragraphs in
 our index.
 
-The cases themselves that are stored as plain-text files. For most cases they contain both an
+The cases themselves are stored as plain-text files. For some of cases they contain both an
 English and a French translation in a single file. Cases are long, containing on average 42
 paragraphs per file.
 
@@ -128,7 +128,7 @@ only. Section~\ref{sec:baseline} gives the details.
 \textbf{Hypothesis 1.} Prior COLIEE systems, including THUIR, put substantial
 effort into preprocessing the case text before retrieval. A whole case makes a
 long and noisy query, even after preprocessing. A case averages about 2,100
-tokens, since citations are redacted. The sentences around a suppressed citation, 
+tokens. The sentences around a suppressed citation, 
 describe the specific point that the cited case supports. We therefore hypothesize 
 that \emph{using the citation contexts of a query case as separate BM25 queries, 
 with each candidate's scores summed over the contexts, will retrieve more noticed cases 
@@ -290,7 +290,8 @@ applied in the following order:
     2,001 labelled query cases have none; those fall back to the full case
     text as the query. Figure~\ref{fig:context} shows an example.
   \item \textbf{Tokenization and filtering.} We tokenized each paragraph by
-    lowercasing, splitting on underscores, and removing NLTK English stopwords.
+    lowercasing, splitting on underscores, and removing NLTK \cite{bird2009nltk}
+    English stopwords.
     We chose not to perform any stemming.
 \end{enumerate}
 \end{sloppypar}
@@ -475,6 +476,21 @@ first stage we also report Recall@100: the share of all noticed cases that
 appear in the top 100 candidates, which bounds what a reranker can recover.
 Every run is scored with the same evaluation script.
 
+\textbf{Implementation.} All code is written in Python 3.8. We implemented
+BM25, the paragraph index, the evaluation metrics and the significance tests
+ourselves with NumPy 1.24 \cite{harris2020numpy}, used NLTK 3.9
+\cite{bird2009nltk} for the stopword list and \texttt{langdetect} 1.0.9
+\cite{danilak2021langdetect} for French detection, and drew the figures with
+Matplotlib 3.7 \cite{hunter2007matplotlib}. The rerankers use PyTorch
+\cite{paszke2019pytorch}, Hugging Face Transformers \cite{wolf2020transformers}
+and Sentence-Transformers \cite{reimers2019sbert}
+\tbd{Person B: versions}, and the training pairs select each candidate's best
+paragraph with \texttt{rank\_bm25} \cite{brown2020rankbm25}. All experiments
+ran on a single server with Ubuntu 24.04, a 16-thread Intel Core i7-11700
+CPU, 31\,GB of RAM and one NVIDIA RTX A5000 GPU with 24\,GB of memory. The
+BM25 runs use only the CPU; the rerankers use the GPU.
+\tbd{Running time of the main runs.}
+
 \textbf{Significance testing.} To check that a difference between two systems
 is not due to chance, we run two paired, two-sided tests over the validation
 queries. The first is a randomization (permutation) test on the micro metric
@@ -591,6 +607,7 @@ median Task 1 F1 for context, if published (cite the overview). Run once, at the
 end, after all choices are frozen.}
 
 \section{Discussion}
+
 \plannote{Shared}{About 0.5--0.75 column.
 \begin{itemize}
   \item \textbf{Courtney:} where citation contexts help or hurt (queries with
