@@ -29,7 +29,6 @@
 \citation{li2023sailer}
 \citation{sun2023rankgpt}
 \citation{ngo2026nowj}
-\citation{danilak2021langdetect}
 \@writefile{toc}{\contentsline {section}{\numberline {2}Related Work}{2}{section.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.1}COLIEE Task 1 Systems}{2}{subsection.2.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Lexical Retrieval and Long Documents}{2}{subsection.2.2}\protected@file@percent }
@@ -37,20 +36,36 @@
 \@writefile{toc}{\contentsline {section}{\numberline {3}Methodology}{2}{section.3}\protected@file@percent }
 \newlabel{sec:method}{{3}{2}{Methodology}{section.3}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Preprocessing}{2}{subsection.3.1}\protected@file@percent }
+\citation{danilak2021langdetect}
 \citation{bird2009nltk}
 \citation{li2023thuircoliee2023incorporatingstructural}
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Our pipeline. Preprocessing builds a French-free paragraph index, citation contexts and an estimated year for every case. Hypothesis\nonbreakingspace 1 (blue) compares query forms for the BM25 first stage. Hypothesis\nonbreakingspace 2 (orange) reranks the BM25 top 100 with a cross-encoder or an LLM judge. Each ranking is cut to the top $k=5$ and scored with micro P/R/F1.}}{3}{figure.caption.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Our pipeline. Preprocessing builds a paragraph index, citation contexts and an estimated year for every case. Hypothesis\nonbreakingspace 1 (blue) compares query forms for the BM25 first stage. Hypothesis\nonbreakingspace 2 (orange) evaluates cross-encoder reranking, zero-shot LLM judgments, learning-to-rank fusion and feature ablation. We evaluate micro P/R/F1 at $k=5$, Recall@100 and statistical significance.}}{3}{figure.caption.4}\protected@file@percent }
 \providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
-\newlabel{fig:pipeline}{{1}{3}{Our pipeline. Preprocessing builds a French-free paragraph index, citation contexts and an estimated year for every case. Hypothesis~1 (blue) compares query forms for the BM25 first stage. Hypothesis~2 (orange) reranks the BM25 top 100 with a cross-encoder or an LLM judge. Each ranking is cut to the top $k=5$ and scored with micro P/R/F1}{figure.caption.4}{}}
+\newlabel{fig:pipeline}{{1}{3}{Our pipeline. Preprocessing builds a paragraph index, citation contexts and an estimated year for every case. Hypothesis~1 (blue) compares query forms for the BM25 first stage. Hypothesis~2 (orange) evaluates cross-encoder reranking, zero-shot LLM judgments, learning-to-rank fusion and feature ablation. We evaluate micro P/R/F1 at $k=5$, Recall@100 and statistical significance}{figure.caption.4}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Statistics of the COLIEE 2026 Task\nonbreakingspace 1 training collection before and after preprocessing. \emph  {Before} counts the raw case files, split on their \texttt  {[n]} paragraph markers, with whitespace tokens. \emph  {After} counts the processed corpus with French sentences and suppression markers removed, tokenized with our pipeline (lowercased, stopwords removed). A case is bilingual if it contains a French translation.}}{3}{table.caption.5}\protected@file@percent }
 \newlabel{tab:collection}{{1}{3}{Statistics of the COLIEE 2026 Task~1 training collection before and after preprocessing. \emph {Before} counts the raw case files, split on their \texttt {[n]} paragraph markers, with whitespace tokens. \emph {After} counts the processed corpus with French sentences and suppression markers removed, tokenized with our pipeline (lowercased, stopwords removed). A case is bilingual if it contains a French translation}{table.caption.5}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces A citation context. The marker sentence is the first sentence of the paragraph, so the window holds it and the sentence after it.}}{3}{figure.caption.6}\protected@file@percent }
-\newlabel{fig:context}{{2}{3}{A citation context. The marker sentence is the first sentence of the paragraph, so the window holds it and the sentence after it}{figure.caption.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Baseline}{3}{subsection.3.2}\protected@file@percent }
-\newlabel{sec:baseline}{{3.2}{3}{Baseline}{subsection.3.2}{}}
 \citation{wang2020minilm,bajaj2016msmarco,reimers2019sbert}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces A citation context. The marker sentence is the first sentence of the paragraph, so the window holds it and the sentence after it.}}{4}{figure.caption.6}\protected@file@percent }
+\newlabel{fig:context}{{2}{4}{A citation context. The marker sentence is the first sentence of the paragraph, so the window holds it and the sentence after it}{figure.caption.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Baseline}{4}{subsection.3.2}\protected@file@percent }
+\newlabel{sec:baseline}{{3.2}{4}{Baseline}{subsection.3.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}H1: Citation-Context Queries and Paragraph Max Scoring}{4}{subsection.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.1}Hypothesis}{4}{subsubsection.3.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.2}Three Query Forms}{4}{subsubsection.3.3.2}\protected@file@percent }
+\newlabel{sec:maxp}{{3.3.3}{4}{Paragraph Max Scoring}{subsubsection.3.3.3}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.3}Paragraph Max Scoring}{4}{subsubsection.3.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.4}Output}{4}{subsubsection.3.3.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}H2: Neural/LLM Reranking Fused with BM25}{4}{subsection.3.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.4.1}Hypothesis}{4}{subsubsection.3.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.4.2}Candidate Selection}{4}{subsubsection.3.4.2}\protected@file@percent }
 \citation{qwen2025qwen25}
-\citation{sun2023rankgpt}
+\citation{ke2017lightgbm}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.4.3}Pretrained Cross-Encoder (B1)}{5}{subsubsection.3.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.4.4}Fine-Tuned Cross-Encoder (B2)}{5}{subsubsection.3.4.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.4.5}Zero-Shot LLM Judge (B3)}{5}{subsubsection.3.4.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.4.6}Learning-to-Rank Fusion (B4)}{5}{subsubsection.3.4.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.4.7}Feature Ablation (B5)}{5}{subsubsection.3.4.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5}Choosing the Cutoff $k$}{5}{subsection.3.5}\protected@file@percent }
 \citation{harris2020numpy}
 \citation{bird2009nltk}
 \citation{danilak2021langdetect}
@@ -59,34 +74,49 @@
 \citation{wolf2020transformers}
 \citation{reimers2019sbert}
 \citation{brown2020rankbm25}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}H1: Citation-Context Queries and Paragraph Max Scoring}{4}{subsection.3.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.1}Hypothesis}{4}{subsubsection.3.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.2}Three Query Forms}{4}{subsubsection.3.3.2}\protected@file@percent }
-\newlabel{sec:maxp}{{3.3.3}{4}{Paragraph Max Scoring}{subsubsection.3.3.3}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.3}Paragraph Max Scoring}{4}{subsubsection.3.3.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.4}Output}{4}{subsubsection.3.3.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}H2: Neural/LLM Reranking Fused with BM25}{4}{subsection.3.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.5}Choosing the Cutoff $k$}{4}{subsection.3.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4}Evaluation and Results}{4}{section.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Experimental Setup}{4}{subsection.4.1}\protected@file@percent }
+\citation{harris2020numpy}
+\citation{bird2009nltk}
+\citation{danilak2021langdetect}
+\citation{hunter2007matplotlib}
+\citation{paszke2019pytorch}
+\citation{wolf2020transformers}
+\citation{reimers2019sbert}
+\citation{brown2020rankbm25}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Evaluation and Results}{6}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Experimental Setup}{6}{subsection.4.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Measured runtimes of the main neural and fusion experiments. B1 and B2 validation runtimes and B2 fine-tuning report command execution time. B2 fusion-training inference reports reranking time. LLM runtimes include cache lookups but exclude model loading. B4 reports model fitting time only.}}{6}{table.caption.7}\protected@file@percent }
+\newlabel{tab:runtime}{{2}{6}{Measured runtimes of the main neural and fusion experiments. B1 and B2 validation runtimes and B2 fine-tuning report command execution time. B2 fusion-training inference reports reranking time. LLM runtimes include cache lookups but exclude model loading. B4 reports model fitting time only}{table.caption.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}H1 Results}{6}{subsection.4.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Hypothesis 1 results on val (401 queries), BM25 with $k_1=1.5$, $b=0.75$, and paragraph max scoring; $k=5$. Paired two-sided randomization tests (10,000 permutations): contexts\_sum beats Full on F1@5 both without ($p < 0.001$) and with the year filter ($p < 0.001$), but the Recall@100 differences are not significant ($p = 0.90$ and $p = 0.62$).}}{7}{table.caption.8}\protected@file@percent }
+\newlabel{tab:h1}{{3}{7}{Hypothesis 1 results on val (401 queries), BM25 with $k_1=1.5$, $b=0.75$, and paragraph max scoring; $k=5$. Paired two-sided randomization tests (10,000 permutations): contexts\_sum beats Full on F1@5 both without ($p < 0.001$) and with the year filter ($p < 0.001$), but the Recall@100 differences are not significant ($p = 0.90$ and $p = 0.62$)}{table.caption.8}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Micro F1 against $k$ on train (1,600 queries) for the full-case query and contexts\_sum, both with the year filter. The dashed line marks the chosen $k=5$.}}{7}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:f1k}{{3}{7}{Micro F1 against $k$ on train (1,600 queries) for the full-case query and contexts\_sum, both with the year filter. The dashed line marks the chosen $k=5$}{figure.caption.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}H2 Results}{7}{subsection.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Cross-encoder results.}{7}{section*.12}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Micro Recall@$n$ on val (401 queries) for the full-case query and contexts\_sum, both with the year filter, for $n = 10, 20, \ldots  , 100$.}}{7}{figure.caption.10}\protected@file@percent }
+\newlabel{fig:recall}{{4}{7}{Micro Recall@$n$ on val (401 queries) for the full-case query and contexts\_sum, both with the year filter, for $n = 10, 20, \ldots , 100$}{figure.caption.10}{}}
 \citation{ngo2026nowj}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Micro F1 against $k$ on train (1,600 queries) for the full-case query and contexts\_sum, both with the year filter. The dashed line marks the chosen $k=5$.}}{5}{figure.caption.8}\protected@file@percent }
-\newlabel{fig:f1k}{{3}{5}{Micro F1 against $k$ on train (1,600 queries) for the full-case query and contexts\_sum, both with the year filter. The dashed line marks the chosen $k=5$}{figure.caption.8}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}H1 Results}{5}{subsection.4.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Micro Recall@$n$ on val (401 queries) for the full-case query and contexts\_sum, both with the year filter, for $n = 10, 20, \ldots  , 100$.}}{5}{figure.caption.9}\protected@file@percent }
-\newlabel{fig:recall}{{4}{5}{Micro Recall@$n$ on val (401 queries) for the full-case query and contexts\_sum, both with the year filter, for $n = 10, 20, \ldots , 100$}{figure.caption.9}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}H2 Results}{5}{subsection.4.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Final Test Results}{5}{subsection.4.4}\protected@file@percent }
-\newlabel{sec:test}{{4.4}{5}{Final Test Results}{subsection.4.4}{}}
-\citation{Cho2026ABAI}
-\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Hypothesis 1 results on val (401 queries), BM25 with $k_1=1.5$, $b=0.75$, and paragraph max scoring; $k=5$. Paired two-sided randomization tests (10,000 permutations): contexts\_sum beats Full on F1@5 both without ($p < 0.001$) and with the year filter ($p < 0.001$), but the Recall@100 differences are not significant ($p = 0.90$ and $p = 0.62$).}}{6}{table.caption.7}\protected@file@percent }
-\newlabel{tab:h1}{{2}{6}{Hypothesis 1 results on val (401 queries), BM25 with $k_1=1.5$, $b=0.75$, and paragraph max scoring; $k=5$. Paired two-sided randomization tests (10,000 permutations): contexts\_sum beats Full on F1@5 both without ($p < 0.001$) and with the year filter ($p < 0.001$), but the Recall@100 differences are not significant ($p = 0.90$ and $p = 0.62$)}{table.caption.7}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Final results on the 400 official COLIEE 2026 test queries (test pool of 1,848 cases), BM25 with $k_1=1.5$, $b=0.75$, the year filter and $k=5$, run once after all settings were fixed. Validation F1@5 from Table\nonbreakingspace \ref {tab:h1} is shown for comparison.}}{6}{table.caption.10}\protected@file@percent }
-\newlabel{tab:test}{{3}{6}{Final results on the 400 official COLIEE 2026 test queries (test pool of 1,848 cases), BM25 with $k_1=1.5$, $b=0.75$, the year filter and $k=5$, run once after all settings were fixed. Validation F1@5 from Table~\ref {tab:h1} is shown for comparison}{table.caption.10}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {5}Discussion}{6}{section.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Where Citation Contexts Help and Hurt}{6}{subsection.5.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Effect of Preprocessing}{6}{subsection.5.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Error Sources}{6}{subsection.5.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Hypothesis 2 results on the validation split (401 queries). All methods use candidates retrieved by contexts\_sum BM25 with the year filter. B3 only reranks the top 20 candidates, while the other methods retain up to 100 candidates per query.}}{8}{table.caption.11}\protected@file@percent }
+\newlabel{tab:h2}{{4}{8}{Hypothesis 2 results on the validation split (401 queries). All methods use candidates retrieved by contexts\_sum BM25 with the year filter. B3 only reranks the top 20 candidates, while the other methods retain up to 100 candidates per query}{table.caption.11}{}}
+\@writefile{toc}{\contentsline {paragraph}{Zero-shot LLM results.}{8}{section*.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Fusion results.}{8}{section*.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Feature ablation results.}{8}{table.caption.16}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Final Test Results}{8}{subsection.4.4}\protected@file@percent }
+\newlabel{sec:test}{{4.4}{8}{Final Test Results}{subsection.4.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Feature ablation results on the validation split. All configurations use the same training and validation queries and the same BM25 candidate pool. Recall@100 was 0.5575 for all four configurations.}}{9}{table.caption.16}\protected@file@percent }
+\newlabel{tab:ablation}{{5}{9}{Feature ablation results on the validation split. All configurations use the same training and validation queries and the same BM25 candidate pool. Recall@100 was 0.5575 for all four configurations}{table.caption.16}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Final results on the 400 official COLIEE 2026 test queries (test pool of 1,848 cases). All methods use BM25 with $k_1=1.5$, $b=0.75$, the year filter and a cutoff of $k=5$. All settings were fixed before test evaluation. Validation F1@5 is shown for comparison.}}{9}{table.caption.17}\protected@file@percent }
+\newlabel{tab:test}{{6}{9}{Final results on the 400 official COLIEE 2026 test queries (test pool of 1,848 cases). All methods use BM25 with $k_1=1.5$, $b=0.75$, the year filter and a cutoff of $k=5$. All settings were fixed before test evaluation. Validation F1@5 is shown for comparison}{table.caption.17}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Discussion}{9}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Where Citation Contexts Help and Hurt}{9}{subsection.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Effect of Preprocessing}{9}{subsection.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Error Sources}{9}{subsection.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Neural Reranking Error Analysis}{9}{subsection.5.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Relative gain importance of the features used by the full LightGBM fusion model. Features with zero importance are omitted.}}{10}{table.caption.18}\protected@file@percent }
+\newlabel{tab:feature_importance}{{7}{10}{Relative gain importance of the features used by the full LightGBM fusion model. Features with zero importance are omitted}{table.caption.18}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.5}Effect of Feature Fusion}{10}{subsection.5.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.6}Computational Limitations}{10}{subsection.5.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Conclusion}{10}{section.6}\protected@file@percent }
 \bibstyle{ACM-Reference-Format}
 \bibdata{references}
 \bibcite{bajaj2016msmarco}{{1}{2016}{{Bajaj et~al\mbox  {.}}}{{}}}
@@ -99,20 +129,21 @@
 \bibcite{Goebel2025COLIEE}{{8}{2025}{{Goebel et~al\mbox  {.}}}{{}}}
 \bibcite{harris2020numpy}{{9}{2020}{{Harris et~al\mbox  {.}}}{{}}}
 \bibcite{hunter2007matplotlib}{{10}{2007}{{Hunter}}{{}}}
-\bibcite{li2023sailer}{{11}{2023a}{{Li et~al\mbox  {.}}}{{}}}
-\bibcite{li2024tqm}{{12}{2024}{{Li et~al\mbox  {.}}}{{}}}
-\bibcite{li2023thuircoliee2023incorporatingstructural}{{13}{2023b}{{Li et~al\mbox  {.}}}{{}}}
-\bibcite{ngo2026nowj}{{14}{2026}{{Ngo et~al\mbox  {.}}}{{}}}
-\bibcite{nogueira2019passage}{{15}{2019}{{Nogueira and Cho}}{{}}}
-\bibcite{paszke2019pytorch}{{16}{2019}{{Paszke et~al\mbox  {.}}}{{}}}
-\bibcite{qwen2025qwen25}{{17}{2024}{{Qwen Team}}{{}}}
-\bibcite{reimers2019sbert}{{18}{2019}{{Reimers and Gurevych}}{{}}}
-\bibcite{robertson2009bm25}{{19}{2009}{{Robertson and Zaragoza}}{{}}}
-\bibcite{rosa2021bm25}{{20}{2021}{{Rosa et~al\mbox  {.}}}{{}}}
-\bibcite{sun2023rankgpt}{{21}{2023}{{Sun et~al\mbox  {.}}}{{}}}
-\bibcite{tang2025uqlegalai}{{22}{2025}{{Tang et~al\mbox  {.}}}{{}}}
-\bibcite{wang2020minilm}{{23}{2020}{{Wang et~al\mbox  {.}}}{{}}}
-\bibcite{wolf2020transformers}{{24}{2020}{{Wolf et~al\mbox  {.}}}{{}}}
+\bibcite{ke2017lightgbm}{{11}{2017}{{Ke et~al\mbox  {.}}}{{}}}
+\bibcite{li2023sailer}{{12}{2023a}{{Li et~al\mbox  {.}}}{{}}}
+\bibcite{li2024tqm}{{13}{2024}{{Li et~al\mbox  {.}}}{{}}}
+\bibcite{li2023thuircoliee2023incorporatingstructural}{{14}{2023b}{{Li et~al\mbox  {.}}}{{}}}
+\bibcite{ngo2026nowj}{{15}{2026}{{Ngo et~al\mbox  {.}}}{{}}}
+\bibcite{nogueira2019passage}{{16}{2019}{{Nogueira and Cho}}{{}}}
+\bibcite{paszke2019pytorch}{{17}{2019}{{Paszke et~al\mbox  {.}}}{{}}}
+\bibcite{qwen2025qwen25}{{18}{2024}{{Qwen Team}}{{}}}
+\bibcite{reimers2019sbert}{{19}{2019}{{Reimers and Gurevych}}{{}}}
+\bibcite{robertson2009bm25}{{20}{2009}{{Robertson and Zaragoza}}{{}}}
+\bibcite{rosa2021bm25}{{21}{2021}{{Rosa et~al\mbox  {.}}}{{}}}
+\bibcite{sun2023rankgpt}{{22}{2023}{{Sun et~al\mbox  {.}}}{{}}}
+\bibcite{tang2025uqlegalai}{{23}{2025}{{Tang et~al\mbox  {.}}}{{}}}
+\bibcite{wang2020minilm}{{24}{2020}{{Wang et~al\mbox  {.}}}{{}}}
+\bibcite{wolf2020transformers}{{25}{2020}{{Wolf et~al\mbox  {.}}}{{}}}
 \newlabel{tocindent-1}{0pt}
 \newlabel{tocindent0}{0pt}
 \newlabel{tocindent1}{4.185pt}
@@ -120,7 +151,6 @@
 \newlabel{tocindent3}{18.198pt}
 \newlabel{tocindent4}{0pt}
 \newlabel{tocindent5}{0pt}
-\@writefile{toc}{\contentsline {section}{\numberline {6}Conclusion}{7}{section.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{References}{7}{section*.12}\protected@file@percent }
-\newlabel{TotPages}{{7}{7}{}{page.7}{}}
-\gdef \@abspage@last{7}
+\@writefile{toc}{\contentsline {section}{References}{11}{section*.21}\protected@file@percent }
+\newlabel{TotPages}{{11}{11}{}{page.11}{}}
+\gdef \@abspage@last{11}

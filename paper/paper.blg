@@ -14,6 +14,8 @@ Reallocated glb_str_end (elt_size=4) to 20 items from 10.
 Reallocated singl_function (elt_size=4) to 100 items from 50.
 Warning--empty address in chalkidis2020legalbert
 Warning--empty address in dai2019deeper
+Warning--empty address in ke2017lightgbm
+Warning--page numbers missing in both pages and numpages fields in ke2017lightgbm
 Warning--empty address in li2023sailer
 Warning--empty publisher in paszke2019pytorch
 Warning--empty address in paszke2019pytorch
@@ -22,45 +24,45 @@ Warning--empty address in sun2023rankgpt
 Warning--empty publisher in wang2020minilm
 Warning--empty address in wang2020minilm
 Warning--empty address in wolf2020transformers
-You've used 24 entries,
+You've used 25 entries,
             6273 wiz_defined-function locations,
-            1674 strings with 25360 characters,
-and the built_in function-call counts, 29718 in all, are:
-= -- 3261
-> -- 1527
+            1680 strings with 25586 characters,
+and the built_in function-call counts, 30963 in all, are:
+= -- 3373
+> -- 1598
 < -- 0
-+ -- 540
-- -- 543
-* -- 2583
-:= -- 3292
-add.period$ -- 113
-call.type$ -- 24
-change.case$ -- 270
-chr.to.int$ -- 23
-cite$ -- 34
-duplicate$ -- 2301
-empty$ -- 1623
-format.name$ -- 622
-if$ -- 6652
++ -- 565
+- -- 567
+* -- 2697
+:= -- 3430
+add.period$ -- 118
+call.type$ -- 25
+change.case$ -- 282
+chr.to.int$ -- 24
+cite$ -- 37
+duplicate$ -- 2407
+empty$ -- 1698
+format.name$ -- 650
+if$ -- 6932
 int.to.chr$ -- 3
 int.to.str$ -- 1
-missing$ -- 59
-newline$ -- 269
-num.names$ -- 167
-pop$ -- 934
+missing$ -- 64
+newline$ -- 276
+num.names$ -- 174
+pop$ -- 993
 preamble$ -- 1
-purify$ -- 451
+purify$ -- 471
 quote$ -- 0
-skip$ -- 907
+skip$ -- 943
 stack$ -- 0
-substring$ -- 1963
-swap$ -- 222
+substring$ -- 2019
+swap$ -- 228
 text.length$ -- 0
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 657
-warning$ -- 10
-while$ -- 140
+type$ -- 687
+warning$ -- 12
+while$ -- 143
 width$ -- 0
-write$ -- 526
-(There were 10 warnings)
+write$ -- 545
+(There were 12 warnings)
