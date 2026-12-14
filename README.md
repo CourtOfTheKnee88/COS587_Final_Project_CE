@@ -622,7 +622,7 @@ The following outlines each team member's contributions to the project thus far.
 
 - Research planning and experimental design.
 - Code generation (mostly for overnight run scripts), implementation, and debugging.
-- Used for grammar and spell check for paper writing as well as format for tables and such. 
+- Used for grammar and spell check for paper writing as well as format for tables and such.
 
 AI-generated code was reviewed and tested. All reported results
 were obtained through actual experiments.
