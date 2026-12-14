@@ -5,49 +5,135 @@ Pretrianed cross-encoder for COLIEE, scoring citation passages against candidate
 case paragraphs, using the maximum relevance score for each candidate. 
 """
 
+import re
+import heapq
+from functools import lru_cache
 import torch
 from sentence_transformers import CrossEncoder
 
 MODEL_NAME = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
+@lru_cache(maxsize=50000)
+def tokenize(text):
+    return frozenset(re.findall(r"\b\w+\b", text.lower()))
+
+
+def lexical_similarity(query_tokens, paragraph_tokens):
+    if not query_tokens or not paragraph_tokens:
+        return 0.0
+
+    overlap = len(query_tokens & paragraph_tokens)
+
+    return overlap / (
+        len(query_tokens) * len(paragraph_tokens)
+    ) ** 0.5
+
+
+def select_top_pairs(citation_passages, paragraphs, max_pairs):
+    query_tokens = [tokenize(text) for text in citation_passages]
+    paragraph_tokens = [tokenize(text) for text in paragraphs]
+
+    scored_pairs = (
+        (
+            lexical_similarity(q_tokens, p_tokens),
+            -i,
+            -j
+        )
+        for i, q_tokens in enumerate(query_tokens)
+        for j, p_tokens in enumerate(paragraph_tokens)
+    )
+
+    best_pairs = heapq.nlargest(max_pairs, scored_pairs)
+
+    return [
+        (citation_passages[-i], paragraphs[-j])
+        for _, i, j in best_pairs
+    ]
+
 class LegalCrossEncoder:
 
-    def __init__(self, model_name=MODEL_NAME, batch_size=32):
+    def __init__(self, model_name=MODEL_NAME, batch_size=32, max_pairs=0):
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
         self.batch_size = batch_size
 
+        if max_pairs < 0:
+            raise ValueError("max_pairs cannot be negative.")
+
+        self.max_pairs = max_pairs
+
         print(f"Loading cross-encoder: {model_name}")
         print(f"Using device: {self.device}")
+
+        print(
+            f"Maximum pairs per candidate: "
+            f"{self.max_pairs if self.max_pairs else 'unlimited'}"
+        )
 
         self.model = CrossEncoder(model_name, device=self.device, max_length=512)
 
     def score_case(self, citation_passages, paragraphs):
         """
-        This returns our max relevance score  for all
-        citation passage and paragraph pairs.
+        Return the maximum neural relevance score for a candidate.
+
+        If max_pairs is positive, use lexical similarity to
+        preselect passage-paragraph pairs before neural scoring.
         """
 
-        citation_passages = [text for text in citation_passages if text.strip()]
-        paragraphs = [text for text in paragraphs if text.strip()]
+        citation_passages = [
+            text for text in citation_passages if text.strip()
+        ]
+
+        paragraphs = [
+            text for text in paragraphs if text.strip()
+        ]
 
         if not citation_passages or not paragraphs:
-            raise ValueError("Cannot score empty passages or paragraphs.")
+            raise ValueError(
+                "Cannot score empty passages or paragraphs."
+            )
+
+        if self.max_pairs > 0:
+            pairs = select_top_pairs(
+                citation_passages,
+                paragraphs,
+                self.max_pairs
+            )
+        else:
+            pairs = (
+                (passage, paragraph)
+                for passage in citation_passages
+                for paragraph in paragraphs
+            )
 
         best_score = float("-inf")
         batch = []
 
-        for passage in citation_passages:
-            for paragraph in paragraphs:
-                batch.append((passage, paragraph))
+        for pair in pairs:
+            batch.append(pair)
 
-                if len(batch) >= self.batch_size:
-                    scores = self.model.predict(batch, batch_size=self.batch_size, show_progress_bar=False)
-                    best_score = max(best_score, float(max(scores)))
-                    batch = []
+            if len(batch) >= self.batch_size:
+                scores = self.model.predict(
+                    batch,
+                    batch_size=self.batch_size,
+                    show_progress_bar=False
+                )
+
+                best_score = max(
+                    best_score, float(max(scores))
+                )
+
+                batch = []
 
         if batch:
-            scores = self.model.predict(batch, batch_size=self.batch_size, show_progress_bar=False)
-            best_score = max(best_score, float(max(scores)))
+            scores = self.model.predict(
+                batch,
+                batch_size=self.batch_size,
+                show_progress_bar=False
+            )
+
+            best_score = max(
+                best_score, float(max(scores))
+            )
 
         return best_score
 
