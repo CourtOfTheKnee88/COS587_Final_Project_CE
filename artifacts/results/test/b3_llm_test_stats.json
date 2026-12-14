@@ -1,0 +1,23 @@
+{
+  "queries": 400,
+  "candidates": 39893,
+  "judged_candidates": 8000,
+  "unjudged_candidates": 31893,
+  "valid_responses": 8000,
+  "invalid_responses": 0,
+  "yes_responses": 803,
+  "no_responses": 7197,
+  "cache_hits": 0,
+  "cache_misses": 8000,
+  "input_tokens": 23641996,
+  "output_tokens": 16000,
+  "inference_time_seconds": 2815.887214760296,
+  "wall_time_seconds": 3398.6949423379265,
+  "average_inference_seconds_per_call": 0.35198590184503703,
+  "average_wall_seconds_per_query": 8.496737355844816,
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "top_k": 100,
+  "judge_top_k": 20,
+  "max_query_tokens": 1024,
+  "max_candidate_tokens": 2048
+}

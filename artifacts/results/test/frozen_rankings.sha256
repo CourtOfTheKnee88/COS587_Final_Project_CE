@@ -1,0 +1,3 @@
+891665f64dbd47cd51915acdcd62dd7984ac09ada8daecc10df457150c8f6b6b  runs/fusion_test/full.run
+f63d07e9e7ddd76d5bea11ae386b01aa98054c52649c39571b2b1a3da67ed6be  runs/bm25_contexts_sum_year_test.run
+e9631b6ff4520bc6b791969c394cfa19d9baace96b4135aada9d625aa45d27b2  artifacts/models/fusion/full/fusion_model.txt

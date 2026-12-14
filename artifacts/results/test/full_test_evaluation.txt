@@ -1,0 +1,10 @@
+note: test labels are for final reporting only, not for choosing settings
+full.run  (400 test queries)
+  k=5:  P=0.2805  R=0.3206  F1=0.2992
+  Recall@100: 0.7537
+
+Significance: A = full.run  vs  B = bm25_contexts_sum_year_test.run  (400 queries)
+  metric               A       B      A-B  p (rand.)       t p (t-test)
+  F1@5            0.2992  0.2752  +0.0240     0.0001    4.63     0.0000
+  Recall@100      0.7537  0.7537  +0.0000     1.0000    0.00     1.0000
+  randomization: 10000 permutations, seed 0, on the micro metric; t-test: on per-query values
